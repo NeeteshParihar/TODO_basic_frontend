@@ -1,0 +1,26 @@
+
+export interface ItodoParams {
+    startDate?: Date;
+    endDate?: Date;
+    isCompleted?: boolean;
+    limit?: number;
+    nextCursor?: string;
+}
+
+export interface ITodo {
+    _id: string; 
+    user: string;
+    title: string;
+    isCompleted: boolean;
+    date: string;    
+    _v: number;
+}
+
+export interface ITodoResponse {
+    success: boolean;
+    data: {
+        todos: ITodo[];
+        hasNextPage: boolean;
+        nextCursor: string | null;
+    };
+}
