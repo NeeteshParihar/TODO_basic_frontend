@@ -4,7 +4,7 @@ export interface ItodoParams {
     endDate?: Date;
     isCompleted?: boolean;
     limit?: number;
-    nextCursor?: string;
+    nextCursor?: string | null ;
 }
 
 export interface ITodo {

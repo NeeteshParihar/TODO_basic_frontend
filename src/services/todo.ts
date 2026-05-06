@@ -8,7 +8,7 @@ export const getTodos = async ({
     startDate,
     endDate,
     isCompleted,
-    limit,
+    limit = 5,
     nextCursor
 }: ItodoParams): Promise<ITodoResponse> => {
 
