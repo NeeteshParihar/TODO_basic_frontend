@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 import { getTodos } from "../services/todo";
 import type { ITodo, ItodoParams } from "../types/todo";
@@ -10,7 +10,10 @@ interface UseTodosReturn {
     error: string | null;
     hasNextPage: boolean;
     nextCursor: string | null;
+    // replaces the list (used for filter changes / initial load)
     refetch: (params?: ItodoParams) => void;
+    // appends the next page to the existing list (used for infinite scroll)
+    loadMore: () => void;
 }
 
 export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
@@ -21,7 +24,19 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
+    // Tracks the latest filter params so loadMore can reuse them
+    const currentParamsRef = useRef<ItodoParams>(initialParams);
+    // Tracks the latest cursor so loadMore always reads the up-to-date value
+    const nextCursorRef = useRef<string | null>(null);
+    const hasNextPageRef = useRef<boolean>(false);
+
+    // Keep refs in sync with state
+    nextCursorRef.current = nextCursor;
+    hasNextPageRef.current = hasNextPage;
+
+    // REPLACE todos — used for filter changes or initial load
     const fetchTodos = useCallback(async (params: ItodoParams = initialParams) => {
+        currentParamsRef.current = params;
         setLoading(true);
         setError(null);
 
@@ -42,6 +57,37 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
         }
     }, []);
 
+    // APPEND todos — used for infinite scroll "load next page"
+    const loadMore = useCallback(async () => {
+        // Guard: only run when there is a next page and we are not already loading
+        if (!hasNextPageRef.current || !nextCursorRef.current || loading) return;
+
+        setLoading(true);
+        setError(null);
+
+        try {
+            const params: ItodoParams = {
+                ...currentParamsRef.current,
+                nextCursor: nextCursorRef.current,
+            };
+
+            const response = await getTodos(params);
+
+            if (response.success) {
+                // Append — do NOT replace the existing list
+                setTodos((prev) => [...prev, ...response.data.todos]);
+                setHasNextPage(response.data.hasNextPage);
+                setNextCursor(response.data.nextCursor);
+            }
+        } catch (err: any) {
+            const message =
+                err?.response?.data?.message || err?.message || "Failed to load more todos";
+            setError(message);
+        } finally {
+            setLoading(false);
+        }
+    }, [loading]); // only depends on loading to prevent concurrent requests
+
     useEffect(() => {
         fetchTodos(initialParams);
     }, []);
@@ -53,6 +99,6 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
         hasNextPage,
         nextCursor,
         refetch: fetchTodos,
+        loadMore,
     };
 };
-

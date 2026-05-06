@@ -1,6 +1,7 @@
 
 // import compomemts
 import TodoFilter from "../components/TodoFilter";
+import DisplayTodo from "../components/DisplayTodo";
 
 
 // import the hooks
@@ -16,8 +17,9 @@ export default function AllTodo() {
   console.log(hasNextPage);
   console.log(todos)
 
-  return <div>
+  return <div className="my-5">
     <TodoFilter nextCursor={nextCursor} hasNextPage={hasNextPage} refetch={refetch}/>
+    <DisplayTodo todos={todos}/>
   </div>;
 }
 
