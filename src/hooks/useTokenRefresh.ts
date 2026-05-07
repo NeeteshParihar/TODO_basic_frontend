@@ -26,7 +26,7 @@ const useTokenRefresh = () => {
                 dispatch(loginSuccess({ user }));
 
             } catch (err) {
-                console.log(err);
+                console.error(err);
                 dispatch(logout());
                 navigate("/", { replace: true });
             }finally{

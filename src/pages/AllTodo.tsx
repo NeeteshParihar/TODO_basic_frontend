@@ -11,15 +11,13 @@ import {useTodos} from "../hooks/todo";
 
 export default function AllTodo() {
 
-  const { todos, loading, error, hasNextPage, nextCursor, refetch } = useTodos();  
+  const { todos, loading, error, hasNextPage, nextCursor, refetch, loadMore } = useTodos();  
 
-  // console the hook values
-  console.log(hasNextPage);
-  console.log(todos)
+  
 
   return <div className="my-5">
     <TodoFilter nextCursor={nextCursor} hasNextPage={hasNextPage} refetch={refetch}/>
-    <DisplayTodo todos={todos}/>
+    <DisplayTodo todos={todos} hasNextPage={hasNextPage} loading={loading} onLoadMore={loadMore} />
   </div>;
 }
 

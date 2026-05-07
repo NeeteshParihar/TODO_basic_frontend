@@ -35,6 +35,7 @@ const DisplayTodo = ({ todos, hasNextPage, loading, onLoadMore }: DisplayTodoPro
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 

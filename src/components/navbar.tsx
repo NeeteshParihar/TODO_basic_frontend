@@ -19,15 +19,14 @@ const Navbar: FC = () => {
   const handleLogout = async () => {
     try {
       await logoutUser();
-      console.log("from logout")
       dispatch(logout());
       navigate("/", { replace: true });
     } catch (err:any) {
 
-      console.log("Error:", err?.response?.data?.message || "Error occurred");
+      console.error("Error:", err?.response?.data?.message || "Error occurred");
       setError(err?.response?.data?.message || "Error occurred");  
 
-      console.log(err);
+      console.error(err);
 
       setTimeout( () => {
         setError(null);

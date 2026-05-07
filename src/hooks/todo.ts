@@ -36,6 +36,7 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
 
     // REPLACE todos — used for filter changes or initial load
     const fetchTodos = useCallback(async (params: ItodoParams = initialParams) => {
+       
         currentParamsRef.current = params;
         setLoading(true);
         setError(null);

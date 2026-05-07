@@ -6,7 +6,5 @@ const entried = [
     ["address", null]
 ]
 
-console.log(entried)
 
 
-console.log(Object.fromEntries(entried))
