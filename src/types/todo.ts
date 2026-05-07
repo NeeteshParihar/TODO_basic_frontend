@@ -24,3 +24,10 @@ export interface ITodoResponse {
         nextCursor: string | null;
     };
 }
+
+
+export interface IinputTodo {
+    title: string;
+    date: string | Date;
+    isCompleted?: boolean;
+}

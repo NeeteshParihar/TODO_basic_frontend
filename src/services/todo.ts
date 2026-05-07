@@ -2,7 +2,7 @@
 import axios from "axios";
 
 // import the types
-import type { ItodoParams, ITodoResponse } from "../types/todo";
+import type { ItodoParams, ITodoResponse, IinputTodo } from "../types/todo";
 
 export const getTodos = async ({
     startDate,
@@ -18,7 +18,7 @@ export const getTodos = async ({
             endDate,
             isCompleted,
             limit,
-            cursor:nextCursor
+            cursor: nextCursor
         }).filter(([_, value]) => value !== undefined && value !== null)
     );
 
@@ -27,6 +27,24 @@ export const getTodos = async ({
         params
     })
 
-   
+
     return res.data as any as ITodoResponse;
 }
+
+
+export const createTodo = async ({
+    title,
+    date
+}: IinputTodo) => {
+
+    console.log("inside the createTodo")
+    console.log(date);
+    const res = await axios.post(
+        "http://localhost:3000/api/todo",
+        { title, date },
+        {
+            withCredentials: true,
+        }
+    );
+    return res.data;
+};
