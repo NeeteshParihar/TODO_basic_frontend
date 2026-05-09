@@ -36,7 +36,7 @@ const Navbar: FC = () => {
 
   return (
     <>
-      <nav className="flex gap-4 p-4 bg-gray-100">
+      <nav className="flex gap-4 p-4 bg-gray-100 justify-center items-center">
         <NavLink
           to="/dashboard/allTodo"
           className={({ isActive }) => (isActive ? "font-bold" : "")}

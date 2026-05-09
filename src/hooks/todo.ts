@@ -29,6 +29,7 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
     // Tracks the latest cursor so loadMore always reads the up-to-date value
     const nextCursorRef = useRef<string | null>(null);
     const hasNextPageRef = useRef<boolean>(false);
+    const loadingRef = useRef<boolean>(false);
 
     // Keep refs in sync with state
     nextCursorRef.current = nextCursor;
@@ -39,6 +40,7 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
        
         currentParamsRef.current = params;
         setLoading(true);
+        loadingRef.current = true;
         setError(null);
 
         try {
@@ -48,6 +50,8 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
                 setTodos(response.data.todos);
                 setHasNextPage(response.data.hasNextPage);
                 setNextCursor(response.data.nextCursor);
+                hasNextPageRef.current = response.data.hasNextPage;
+                nextCursorRef.current = response.data.nextCursor;
             }
         } catch (err: any) {
             const message =
@@ -55,15 +59,17 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
             setError(message);
         } finally {
             setLoading(false);
+            loadingRef.current = false;
         }
     }, []);
 
     // APPEND todos — used for infinite scroll "load next page"
     const loadMore = useCallback(async () => {
         // Guard: only run when there is a next page and we are not already loading
-        if (!hasNextPageRef.current || !nextCursorRef.current || loading) return;
+        if (!hasNextPageRef.current || !nextCursorRef.current || loadingRef.current) return;
 
         setLoading(true);
+        loadingRef.current = true;
         setError(null);
 
         try {
@@ -75,8 +81,16 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
             const response = await getTodos(params);
 
             if (response.success) {
-                // Append — do NOT replace the existing list
-                setTodos((prev) => [...prev, ...response.data.todos]);
+                // Update refs immediately to prevent race conditions during state updates
+                hasNextPageRef.current = response.data.hasNextPage;
+                nextCursorRef.current = response.data.nextCursor;
+
+                // Append — do NOT replace the existing list, and filter duplicates
+                setTodos((prev) => {
+                    const existingIds = new Set(prev.map(t => t._id));
+                    const uniqueNewTodos = response.data.todos.filter((t: ITodo) => !existingIds.has(t._id));
+                    return [...prev, ...uniqueNewTodos];
+                });
                 setHasNextPage(response.data.hasNextPage);
                 setNextCursor(response.data.nextCursor);
             }
@@ -86,8 +100,9 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
             setError(message);
         } finally {
             setLoading(false);
+            loadingRef.current = false;
         }
-    }, [loading]); // only depends on loading to prevent concurrent requests
+    }, []);
 
     useEffect(() => {
         fetchTodos(initialParams);

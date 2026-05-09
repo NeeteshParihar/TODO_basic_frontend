@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,7 +32,7 @@ interface TodoFilterProps {
 }
 
 const TodoFilter = ({ refetch }: TodoFilterProps) => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [display, setDisplay] = useState(false);
 
   const {
     register,
@@ -61,10 +61,9 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
       params.isCompleted = data.isCompleted;
 
     refetch(params);
-
-    // close the mobile panel after applying
-    setIsMobileMenuOpen(false);
+    setDisplay(false);
   };
+
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-5">
@@ -73,7 +72,7 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
         <p className="font-semibold">FILTERS</p>
         <button
           type="button"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          onClick={() => setDisplay( !display )}
           className="bg-black text-white p-2 rounded-lg shadow-md"
         >
           <Filter size={20} />
@@ -88,10 +87,10 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
       */}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className={`
-          flex
+        className={` ${!display ? "hidden md:flex" : "flex"}
+          
           flex-col md:flex-row
-          items-start md:items-center
+          items-start md:items-center 
           gap-4
           border border-gray-200
           p-4 rounded-lg shadow-sm bg-white
