@@ -2,7 +2,7 @@
 export interface ItodoParams {
     startDate?: Date;
     endDate?: Date;
-    isCompleted?: boolean;
+    isCompleted?: boolean | null;
     limit?: number;
     nextCursor?: string | null ;
 }

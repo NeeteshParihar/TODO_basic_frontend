@@ -10,7 +10,7 @@ const filterSchema = z
   .object({
     startDate: z.string().optional(),
     endDate: z.string().optional(),
-    isCompleted: z.boolean().optional(),
+    isCompleted: z.boolean().nullable(),
   })
   .refine(
     (data) => {
@@ -33,32 +33,39 @@ interface TodoFilterProps {
 
 const TodoFilter = ({ refetch }: TodoFilterProps) => {
   const [display, setDisplay] = useState(false);
+  const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
+
+  console.log("inside the filters")
 
   const {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<FilterFormData>({
     resolver: zodResolver(filterSchema),
     defaultValues: {
       startDate: "",
       endDate: "",
-      isCompleted: false,
+      isCompleted: null,
     },
   });
 
   // watch to constrain min/max on date inputs
   const watchedStartDate = watch("startDate");
   const watchedEndDate = watch("endDate");
+  const watchedIsCompleted = watch("isCompleted");
 
   const onSubmit = (data: FilterFormData) => {
     const params: ItodoParams = {};
 
     if (data.startDate) params.startDate = new Date(data.startDate);
     if (data.endDate) params.endDate = new Date(data.endDate);
-    if (typeof data.isCompleted === "boolean")
+    if (typeof data.isCompleted === "boolean" || data.isCompleted === null)
       params.isCompleted = data.isCompleted;
+
+    console.log(params);
 
     refetch(params);
     setDisplay(false);
@@ -66,10 +73,9 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
 
 
   return (
-    <div className="w-full max-w-4xl mx-auto mt-5">
+    <div className="w-full max-w-4xl mx-auto fixed bottom-2 inset-x-0 bg-white  ">
       {/* Mobile toggle button — only visible below sm */}
-      <div className="md:hidden flex justify-between items-center mb-2 mx-5">
-        <p className="font-semibold">FILTERS</p>
+      <div className="md:hidden flex justify-end items-center mb-2 mx-5 bg-white">
         <button
           type="button"
           onClick={() => setDisplay( !display )}
@@ -91,8 +97,8 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
           
           flex-col md:flex-row
           items-start md:items-center 
-          gap-4
-          border border-gray-200
+          gap-4 border:none
+          md:border md:border-gray-200
           p-4 rounded-lg shadow-sm bg-white
           mx-5 md:mx-0
           md:justify-center
@@ -132,20 +138,45 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
           />
         </div>
 
-        {/* Completed Checkbox */}
-        <div className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            id="isCompleted"
-            {...register("isCompleted")}
-            className="w-4 h-4 accent-black"
-          />
-          <label
-            htmlFor="isCompleted"
-            className="text-sm font-medium whitespace-nowrap text-gray-700"
+        {/* Status Dropdown */}
+        <div className="relative flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
+            className="border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-700 bg-white"
           >
-            Completed
-          </label>
+            Status
+          </button>
+          
+          <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
+            {watchedIsCompleted === true ? "Completed" : watchedIsCompleted === false ? "Pending" : "AllTodo"}
+          </span>
+
+          {statusDropdownOpen && (
+            <div className="absolute bottom-full left-0 mb-1 w-32 bg-white border border-gray-200 rounded shadow-lg z-10 flex flex-col overflow-hidden">
+              {[
+                { value: null, label: "AllTodo" },
+                { value: false, label: "Pending" },
+                { value: true, label: "Completed" },
+              ].map((option) => (
+                <button
+                  key={String(option.value)}
+                  type="button"
+                  className={`px-4 py-2 text-left text-sm hover:bg-gray-100 transition-colors ${
+                    watchedIsCompleted === option.value
+                      ? "bg-gray-100 font-semibold text-black"
+                      : "text-gray-700"
+                  }`}
+                  onClick={() => {
+                    setValue("isCompleted", option.value);
+                    setStatusDropdownOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Submit Button */}
