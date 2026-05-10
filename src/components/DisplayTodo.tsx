@@ -34,6 +34,7 @@ const DisplayTodo = ({ todos, hasNextPage, loading, onLoadMore }: DisplayTodoPro
   // Sentinel element at the bottom of the list
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
+
   useEffect(() => {
 
     const sentinel = sentinelRef.current;
@@ -91,7 +92,7 @@ const DisplayTodo = ({ todos, hasNextPage, loading, onLoadMore }: DisplayTodoPro
           {/* All todos for this day */}
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm">
             {grouped[dateKey].map((todo) => (
-              <Todo key={todo._id} {...todo} />
+              <Todo key={todo._id} {...todo} displayOption="time" />
             ))}
           </div>
         </section>

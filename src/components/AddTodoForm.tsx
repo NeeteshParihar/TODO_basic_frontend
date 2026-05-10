@@ -2,19 +2,33 @@ import { useState } from "react";
 import { Plus, X, CheckCircle2, AlertCircle } from "lucide-react";
 import useCreateTodo, { type Itodo, type IUseCreateTodoReturn} from "../hooks/createTodo";
 
+import type { ITodo } from "../types/todo";
+import {type  SetTodos } from "../hooks/todo";
 
+const AddTodoForm = ({ todos, setTodos}: { setTodos: SetTodos, todos: ITodo[]}) => {
 
-const AddTodoForm = () => {
 
     const [display, setDisplay] = useState(false);    
     const { todoInput, setTodoInput, loading, error, createTodo, success }: IUseCreateTodoReturn = useCreateTodo();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        await createTodo(); 
+        const newTodo =  await createTodo(); 
+        console.log("inside the create todod")
+        if( newTodo ){
+
+          todos.push(newTodo);
+          for( let i = todos.length - 2; i >= 0; i--){
+            if( new Date( todos[i].date) < new Date( todos[i+1].date )){
+              const greater = todos[i+1];
+              todos[i+1] = todos[i];
+              todos[i] = greater;
+            }
+          }
+          setTodos( [...todos ]);
+        
+        }
     }
-
-
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6 px-4">

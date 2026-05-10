@@ -15,7 +15,7 @@ export interface IUseCreateTodoReturn {
     loading: boolean;
     success: boolean | null;
     error: string | null;
-    createTodo: () => Promise<void>;
+    createTodo: () => Promise<ITodo | null>;
 }
 
 const useCreateTodo = (defaultInput?: Itodo): IUseCreateTodoReturn => {
@@ -53,9 +53,10 @@ const useCreateTodo = (defaultInput?: Itodo): IUseCreateTodoReturn => {
             const response = await createTodoInDB(todoInput);
             if (!response.success) throw new Error("Network response not ok");
 
-            const createdTodo: ITodo = response.data;
-            console.log("todo created successfully ", createdTodo);
-            setSuccess(true);           
+            const createdTodo: ITodo = response.data.todo;
+            console.log(createTodo)
+            setSuccess(true);   
+            return createdTodo;            
 
         } catch (error: any) {
             setError(error.message || "failed to create todo");
@@ -68,6 +69,8 @@ const useCreateTodo = (defaultInput?: Itodo): IUseCreateTodoReturn => {
             }, 2000);
 
         }
+
+        return null;
     }, [todoInput]);
 
 

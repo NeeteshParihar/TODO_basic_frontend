@@ -4,10 +4,13 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { getTodos } from "../services/todo";
 import type { ITodo, ItodoParams } from "../types/todo";
 
+export type SetTodos = React.Dispatch<React.SetStateAction<ITodo[]>>;
+
 interface UseTodosReturn {
     todos: ITodo[];
+    setTodos?: SetTodos;
     loading: boolean;
-    error: string | null;
+    error: string | null;   
     hasNextPage: boolean;
     nextCursor: string | null;
     // replaces the list (used for filter changes / initial load)
@@ -110,6 +113,7 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
 
     return {
         todos,
+        setTodos,
         loading,
         error,
         hasNextPage,

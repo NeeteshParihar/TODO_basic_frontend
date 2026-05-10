@@ -1,12 +1,10 @@
 
 
-const s = String(new Date());
-const d = new Date(s);
+const date = new Date();
+date.setHours(0, 0, 0, 0);
 
-const formattedDate = d.toLocaleString();
-const isoDate = d.toISOString();
+console.log(date);
 
-console.log("Original String:", s);
-console.log("Converted Date:", d);
-console.log("Local String (24h format):", formattedDate);
-console.log("ISO Format:", isoDate);
+const tommarow = new Date(date.getTime() + 24 * 60 * 60 * 1000).toISOString();
+
+console.log( new Date(tommarow)) 

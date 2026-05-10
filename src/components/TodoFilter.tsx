@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ItodoParams } from "../types/todo";
-import { Filter } from "lucide-react";
+import { Filter, Calendar, Settings2 } from "lucide-react";
 
 // Zod schema with cross-field refinement: startDate <= endDate
 const filterSchema = z
@@ -34,6 +34,7 @@ interface TodoFilterProps {
 const TodoFilter = ({ refetch }: TodoFilterProps) => {
   const [display, setDisplay] = useState(false);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
+  const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
 
   console.log("inside the filters")
 
@@ -104,38 +105,51 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
           md:justify-center
         `}
       >
-        {/* Start Date */}
-        <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-2 w-full md:w-auto">
-          <label
-            htmlFor="startDate"
-            className="text-sm font-medium whitespace-nowrap text-gray-700"
+        {/* Dates Dropdown */}
+        <div className="relative flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDateDropdownOpen(!dateDropdownOpen)}
+            className="flex items-center gap-2 border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-700 bg-white hover:bg-gray-50"
           >
-            Start
-          </label>
-          <input
-            type="date"
-            id="startDate"
-            {...register("startDate")}
-            max={watchedEndDate || undefined}
-            className="w-full md:w-auto border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-600"
-          />
-        </div>
+            <Calendar size={16} />
+            Dates
+          </button>
+          
+          <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
+            {watchedStartDate || watchedEndDate ? (
+              <>
+                {watchedStartDate || "Any"} &rarr; {watchedEndDate || "Any"}
+              </>
+            ) : (
+              "Any time"
+            )}
+          </span>
 
-        {/* End Date */}
-        <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-2 w-full md:w-auto">
-          <label
-            htmlFor="endDate"
-            className="text-sm font-medium whitespace-nowrap text-gray-700"
-          >
-            End
-          </label>
-          <input
-            type="date"
-            id="endDate"
-            {...register("endDate")}
-            min={watchedStartDate || undefined}
-            className="w-full md:w-auto border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-600"
-          />
+          {dateDropdownOpen && (
+            <div className="absolute bottom-full left-0 mb-3 w-64 p-4 bg-white border border-gray-200 rounded shadow-lg z-10 flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="startDate" className="text-sm font-medium text-gray-700">Start Date</label>
+                <input
+                  type="date"
+                  id="startDate"
+                  {...register("startDate")}
+                  max={watchedEndDate || undefined}
+                  className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-600"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="endDate" className="text-sm font-medium text-gray-700">End Date</label>
+                <input
+                  type="date"
+                  id="endDate"
+                  {...register("endDate")}
+                  min={watchedStartDate || undefined}
+                  className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-600"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Status Dropdown */}
@@ -143,8 +157,9 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
           <button
             type="button"
             onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-            className="border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-700 bg-white"
+            className="flex items-center gap-2 border border-gray-300 rounded px-3 py-2 focus:ring-1 focus:ring-black focus:border-black outline-none transition-all text-gray-700 bg-white hover:bg-gray-50"
           >
+            <Settings2 size={16} />
             Status
           </button>
           
