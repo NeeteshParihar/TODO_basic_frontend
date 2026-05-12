@@ -6,6 +6,9 @@ import { BrowserRouter } from 'react-router'
 import { Provider } from 'react-redux'
 import { store } from './Features/store.ts'
 
+
+import "./services/axios.ts";
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>

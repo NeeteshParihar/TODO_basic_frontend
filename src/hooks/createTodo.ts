@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
-import { createTodo as createTodoInDB } from "../services/todo";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { createTodo as createTodoInDB, getTodoDateGraph } from "../services/todo";
 import type { ITodo } from "../types/todo";
 
 export interface Itodo {
@@ -7,31 +7,31 @@ export interface Itodo {
     date: string
 }
 
-//  do not modify the file untill i type "mopdify";
-
 export interface IUseCreateTodoReturn {
-    todoInput: Itodo;
-    setTodoInput: React.Dispatch<React.SetStateAction<Itodo>>;
+    title: string;
+    setTitle: React.Dispatch<React.SetStateAction<string>>;
+    date: string;
+    setDate: React.Dispatch<React.SetStateAction<string>>;
     loading: boolean;
     success: boolean | null;
     error: string | null;
     createTodo: () => Promise<ITodo | null>;
 }
 
-const useCreateTodo = (defaultInput?: Itodo): IUseCreateTodoReturn => {
+const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateTodoReturn => {
 
     // this state will be used to store if todo is created successfully or not
-    const [todoInput, setTodoInput] = useState<Itodo>(() => {
+    const [title, setTitle] = useState<string>(() => {
         try {
-            const storedInput: Itodo = JSON.parse(localStorage.getItem('todoInput') as string);
-            const title = storedInput.title;
-            const date = new Date(storedInput.date);
-            if (isNaN(date.getTime())) throw Error("invalid date");
-
-            return { title, date: date.toISOString().slice(0, 16) };
+            const storedTitle = localStorage.getItem('todoTitle');
+            return storedTitle || defaultTitle || "GYM";
         } catch (err) {
-            return defaultInput || { title: "GYM", date: new Date().toISOString().slice(0, 16) };
+            return defaultTitle || "GYM";
         }
+    });
+
+    const [date, setDate] = useState<string>(() => {
+        return defaultDate || new Date().toISOString().slice(0, 16);
     });
 
     // use loading state to flag the network call
@@ -42,53 +42,80 @@ const useCreateTodo = (defaultInput?: Itodo): IUseCreateTodoReturn => {
 
     // use error state to flag the error of the network call
     const [error, setError] = useState<string | null>(null);
+    const [graph, setGraph] = useState([]);
 
+
+    const timerId = useRef<null | number >(null);
 
     const createTodo = useCallback(async () => {
+
         setError(null);
         setSuccess(null);
         setloading(true);
 
         try {
-            const response = await createTodoInDB(todoInput);
+            const response = await createTodoInDB({ title, date });
             if (!response.success) throw new Error("Network response not ok");
 
             const createdTodo: ITodo = response.data.todo;
             console.log(createTodo)
-            setSuccess(true);   
-            return createdTodo;            
+            setSuccess(true);
+            return createdTodo;
 
         } catch (error: any) {
             setError(error.message || "failed to create todo");
             setSuccess(false);
-            setError( error?.response?.data?.message || "failed to create todo");
+            setError(error?.response?.data?.message || "failed to create todo");
         } finally {
             setloading(false);
-             setTimeout(() => {
+            setTimeout(() => {
                 setSuccess(null);
             }, 2000);
 
         }
 
         return null;
-    }, [todoInput]);
+    }, [title, date]);
 
+    const getTodoGraph = useCallback( async () => {
+        try{
+        const res = await getTodoDateGraph(date);
+        if(!res.success) throw new Error("Network response not ok");
+        setGraph(res.data.graph);
+        console.log(res.data.graph)
+        }catch(err){
+            console.log(err);
+        }
+    }, [date]);
 
-    useEffect( () => {
-        console.log("todoInput changed")
-        localStorage.setItem("todoInput", JSON.stringify(todoInput));
-    }, [todoInput])
+    useEffect(() => {
+
+        // clear the previous timer
+        if (timerId.current) clearTimeout(timerId.current);
+
+        timerId.current = setTimeout(() => {
+          getTodoGraph()
+        }, 2000);
+
+        return () => clearTimeout(timerId.current as any );
+
+    }, [date]);
+
+    useEffect(() => {
+        console.log("title changed")
+        localStorage.setItem("todoTitle", title);
+    }, [title])
 
     return {
-        todoInput,
-        setTodoInput,
+        title,
+        setTitle,
+        date,
+        setDate,
         loading,
         success,
         error,
         createTodo
     };
 };
-
-
 
 export default useCreateTodo;

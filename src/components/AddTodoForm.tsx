@@ -9,7 +9,7 @@ const AddTodoForm = ({ todos, setTodos}: { setTodos: SetTodos, todos: ITodo[]}) 
 
 
     const [display, setDisplay] = useState(false);    
-    const { todoInput, setTodoInput, loading, error, createTodo, success }: IUseCreateTodoReturn = useCreateTodo();
+    const { title, setTitle, date, setDate, loading, error, createTodo, success }: IUseCreateTodoReturn = useCreateTodo();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -48,6 +48,8 @@ const AddTodoForm = ({ todos, setTodos}: { setTodos: SetTodos, todos: ITodo[]}) 
       </div>
       ) : (
         /* The Task Creation Form */
+      <>
+
         <form
           onSubmit={handleSubmit}
           className={`bg-white border border-gray-200 p-6 rounded-lg shadow-sm animate-in fade-in slide-in-from-top-2 relative transition-opacity duration-200 ${loading ? "opacity-50 pointer-events-none" : ""}`}
@@ -84,8 +86,8 @@ const AddTodoForm = ({ todos, setTodos}: { setTodos: SetTodos, todos: ITodo[]}) 
               <input
                 required
                 type="text"
-                value={todoInput.title }
-                onChange={(e) => setTodoInput({...todoInput, title: e.target.value})}
+                value={title }
+                onChange={(e) => setTitle(e.target.value)}
                 placeholder="What needs to be done?"
                 className="border border-gray-300 rounded-md px-3 py-2 focus:ring-1 focus:ring-black outline-none"
               />
@@ -96,8 +98,9 @@ const AddTodoForm = ({ todos, setTodos}: { setTodos: SetTodos, todos: ITodo[]}) 
               <input
                 required
                 type="datetime-local"
-                value={todoInput.date} 
-                onChange={(e) => setTodoInput({...todoInput, date: e.target.value})}
+                min={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                value={date} 
+                onChange={(e) => setDate(e.target.value)}
                 className="border border-gray-300 rounded-md px-3 py-2 focus:ring-1 focus:ring-black outline-none"
               />
             </div>
@@ -121,6 +124,9 @@ const AddTodoForm = ({ todos, setTodos}: { setTodos: SetTodos, todos: ITodo[]}) 
             </button>
           </div>
         </form>
+
+      
+      </>
       )}
 
       {

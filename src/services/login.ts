@@ -1,4 +1,5 @@
-import axios from "axios";
+import api from "./axios";
+
 
 /**
  * AUTHENTICATION HANDLING STRATEGY:
@@ -26,7 +27,7 @@ interface User {
 }
 
 const login = async ({email, password}: User) => {
-    const res = await axios.post("http://localhost:3000/api/user/auth/login", {email, password}, {
+    const res = await api.post("http://localhost:3000/api/user/auth/login", {email, password}, {
         withCredentials: true
     })
     return res;    

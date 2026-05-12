@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "./axios";
 
 /**
  * SIGNUP API SERVICE
@@ -15,7 +15,7 @@ interface SignupData {
 }
 
 const signup = async ({ username, email, password }: SignupData) => {
-    const res = await axios.post("http://localhost:3000/api/user/auth/signup", { username, email, password }, {
+    const res = await api.post("http://localhost:3000/api/user/auth/signup", { username, email, password }, {
         withCredentials: true
     });
     return res;

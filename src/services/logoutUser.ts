@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "./axios";
 
 /**
  * Note on Retries:
@@ -10,7 +10,7 @@ import axios from "axios";
 
 const logoutUser = async () => {
     try {
-        const res = await axios.post("http://localhost:3000/api/user/auth/logout", {}, {
+        const res = await api.post("http://localhost:3000/api/user/auth/logout", {}, {
             withCredentials: true
         });
         return res;

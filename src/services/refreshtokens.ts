@@ -1,7 +1,7 @@
-import axios from "axios"; 
+import api from "./axios";
 
 const refreshAccessToken = async () =>{
-    const res = await axios.post("http://localhost:3000/api/user/auth/refreshToken", {}, {
+    const res = await api.post("http://localhost:3000/api/user/auth/refreshToken", {}, {
         withCredentials: true
     })
     return res;
