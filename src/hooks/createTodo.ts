@@ -7,6 +7,10 @@ export interface Itodo {
     date: string
 }
 
+export interface IGraph {
+    [key: number | string]: number[];
+}
+
 export interface IUseCreateTodoReturn {
     title: string;
     setTitle: React.Dispatch<React.SetStateAction<string>>;
@@ -16,6 +20,8 @@ export interface IUseCreateTodoReturn {
     success: boolean | null;
     error: string | null;
     createTodo: () => Promise<ITodo | null>;
+    graph: IGraph,
+    setGraph: React.Dispatch<React.SetStateAction<IGraph>>
 }
 
 const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateTodoReturn => {
@@ -42,10 +48,10 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
 
     // use error state to flag the error of the network call
     const [error, setError] = useState<string | null>(null);
-    const [graph, setGraph] = useState([]);
+    const [graph, setGraph] = useState<IGraph>({});
 
 
-    const timerId = useRef<null | number >(null);
+    const timerId = useRef<null | number>(null);
 
     const createTodo = useCallback(async () => {
 
@@ -77,13 +83,13 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
         return null;
     }, [title, date]);
 
-    const getTodoGraph = useCallback( async () => {
-        try{
-        const res = await getTodoDateGraph(date);
-        if(!res.success) throw new Error("Network response not ok");
-        setGraph(res.data.graph);
-        console.log(res.data.graph)
-        }catch(err){
+    const getTodoGraph = useCallback(async () => {
+        try {
+            const res = await getTodoDateGraph(date);
+            if (!res.success) throw new Error("Network response not ok");
+            setGraph(res.data.graph);
+            console.log(res.data.graph)
+        } catch (err) {
             console.log(err);
         }
     }, [date]);
@@ -94,10 +100,10 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
         if (timerId.current) clearTimeout(timerId.current);
 
         timerId.current = setTimeout(() => {
-          getTodoGraph()
+            getTodoGraph()
         }, 2000);
 
-        return () => clearTimeout(timerId.current as any );
+        return () => clearTimeout(timerId.current as any);
 
     }, [date]);
 
@@ -114,7 +120,9 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
         loading,
         success,
         error,
-        createTodo
+        createTodo,
+        graph,
+        setGraph
     };
 };
 
