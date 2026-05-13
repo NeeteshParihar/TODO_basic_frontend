@@ -39,7 +39,11 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
     });
 
     const [date, setDate] = useState<string>(() => {
-        return defaultDate || new Date().toISOString().split('T')[0];
+        // Use local date in YYYY-MM-DD format
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+        const localISOTime = new Date(now.getTime() - offset).toISOString().split('T')[0];
+        return defaultDate || localISOTime;
     });
 
     const [time, setTime] = useState<string>(() => {
