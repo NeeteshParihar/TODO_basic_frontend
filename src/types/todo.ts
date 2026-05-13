@@ -29,6 +29,7 @@ export interface ITodoResponse {
 export interface IinputTodo {
     title: string;
     date: string | Date;
+    time: string;
     isCompleted?: boolean;
 }
 

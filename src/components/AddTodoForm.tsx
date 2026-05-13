@@ -1,28 +1,67 @@
+import { useCallback, useState } from "react";
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { type IUseCreateTodoReturn } from "../hooks/createTodo";
+import { createTodo } from "../services/todo";
+
 import TodoInputs from "./TodoInputs";
 
+// custom hook
+import useLocalStorage from "../hooks/useLocalStorage";
+import type { ITodo, TimeGraph } from "../types/todo";
+
+interface AddTodoFormProps {
+  todos: ITodo[];
+  setTodos: React.Dispatch<React.SetStateAction<ITodo[]>>;
+  date: string;
+  setDate: React.Dispatch<React.SetStateAction<string>>;
+  time: string;
+  setTime: React.Dispatch<React.SetStateAction<string>>;
+  graph: TimeGraph;
+  setGraph: React.Dispatch<React.SetStateAction<TimeGraph>>;
+}
+
 const AddTodoForm = ({
-  createTodoHook,
-  handleSubmit,
-}: {
-  createTodoHook: IUseCreateTodoReturn;
-  handleSubmit: (e: React.FormEvent) => void;
-}) => {
-  const {
-    title,
-    setTitle,
-    date,
-    setDate,
-    time,
-    setTime,
-    loading,
-    error,
-    success,
-  } = createTodoHook;
+  date,
+  setDate,
+  time,
+  setTime,  
+  todos,
+  setTodos,
+  graph,
+  setGraph
+  
+}: AddTodoFormProps) => {
+
+ const [title, setTitle] = useLocalStorage("title", ""); 
+ const [loading, setLoading] = useState<boolean>(false);
+ const [error, setError] = useState<string | null>(null);
+ const [success, setSuccess] = useState<boolean | null>(null);
+
+ const handleSubmit = useCallback( async () => {
+
+   setLoading(true);
+   setError(null);
+  try{
+    const res = await createTodo({title, date, time});
+    if (!res.success) throw new Error("Network response not ok");
+
+    const newTodo = res.data.todo;
+
+    console.log("new Todo created", newTodo)
+
+    setSuccess(true);
+  }catch(err: any){
+    console.log("error creating todo", err);
+    setError(err?.response?.data?.message || "Failed to create todo");
+    setSuccess(false);
+  }finally{
+    setLoading(false);
+  }
+
+ }, [title, date, time]);
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6 px-4">
+
       <TodoInputs
         title={title}
         setTitle={setTitle}
@@ -47,6 +86,7 @@ const AddTodoForm = ({
           <span>{success ? "Success" : "Failed"}</span>
         </div>
       )}
+      
     </div>
   );
 };

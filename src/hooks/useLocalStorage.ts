@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
 
-const useLocalStorage = (key: string, defaultValue: string) => {
+
+export interface IUseLocalStorage {
+    value: string;
+    setValue: React.Dispatch<React.SetStateAction<string>>;
+}
+
+const useLocalStorage = (key: string, defaultValue: string): [string, React.Dispatch<React.SetStateAction<string>>] => {
 
     const timerId = useRef<any>(null);
     const [value, setValue] = useState<string>(() => {

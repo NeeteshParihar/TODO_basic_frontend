@@ -70,8 +70,14 @@ export default function Todo() {
   return (
     <div className="space-y-8 pb-12">
       <AddTodoForm
-        createTodoHook={createTodoHook}
-        handleSubmit={handleSubmit}
+       date={date}
+       setDate={setDate}
+       time={time}
+       setTime={setTime}
+       todos={todos}
+       setTodos={setTodos}
+       graph={graph}
+       setGraph={setGraph}
       />
 
       <DisplayTimeGraph
