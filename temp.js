@@ -1,10 +1,11 @@
 
 
-const date = new Date();
-date.setHours(0, 0, 0, 0);
+const localDate = new Date();
 
-console.log(date);
+const hours = localDate.getHours();
+const minutes = localDate.getMinutes();
+const utcHours = localDate.getUTCHours();
 
-const tommarow = new Date(date.getTime() + 24 * 60 * 60 * 1000).toISOString();
-
-console.log( new Date(tommarow)) 
+console.log(localDate.toISOString())
+console.log(`Local Time: ${hours}:${minutes}`);
+console.log(`UTC Hours: ${utcHours}`);

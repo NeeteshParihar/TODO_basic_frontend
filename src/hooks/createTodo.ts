@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { createTodo as createTodoInDB, getTodoDateGraph } from "../services/todo";
 import type { ITodo } from "../types/todo";
+import { toLocalTimeGraph } from "../utils/dateConversions";
 
 export interface Itodo {
     title: string,
@@ -60,11 +61,10 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
         setloading(true);
 
         try {
-            const response = await createTodoInDB({ title, date });
+            const response = await createTodoInDB({ title, date });          
             if (!response.success) throw new Error("Network response not ok");
 
             const createdTodo: ITodo = response.data.todo;
-            console.log(createTodo)
             setSuccess(true);
             return createdTodo;
 
@@ -86,9 +86,9 @@ const useCreateTodo = (defaultTitle?: string, defaultDate?: string): IUseCreateT
     const getTodoGraph = useCallback(async () => {
         try {
             const res = await getTodoDateGraph(date);
-            if (!res.success) throw new Error("Network response not ok");
+            if (!res.success) throw new Error("Network response not ok");           
             setGraph(res.data.graph);
-            console.log(res.data.graph)
+            
         } catch (err) {
             console.log(err);
         }

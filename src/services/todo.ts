@@ -37,8 +37,7 @@ export const createTodo = async ({
     date
 }: IinputTodo) => {
 
-    console.log("inside the createTodo")
-    console.log(date);
+
     const res = await api.post(
         "http://localhost:3000/api/todo",
         { title, date },
@@ -48,14 +47,16 @@ export const createTodo = async ({
     );
     return res.data;
 };
- 
 
-export const getTodoDateGraph = async (date: string)=>{
+
+export const getTodoDateGraph = async (date: string) => {
+
     const res = await api.get(`http://localhost:3000/api/todo/graph`, {
-        params:{ 
+        params: {
             targetDate: date
         },
         withCredentials: true,
-    })
+    })  
+
     return res.data;
 }

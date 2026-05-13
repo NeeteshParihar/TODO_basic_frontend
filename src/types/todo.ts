@@ -31,3 +31,7 @@ export interface IinputTodo {
     date: string | Date;
     isCompleted?: boolean;
 }
+
+export interface TimeGraph {
+    [key: number | string ]: number[];
+}
