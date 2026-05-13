@@ -76,9 +76,7 @@ export default function Todo() {
 
       <DisplayTimeGraph
         graph={createTodoHook.graph}
-        date={createTodoHook.date}
-        selectedHour={selectedHour}
-        setSelectedHour={setSelectedHour}
+        date={createTodoHook.date}       
         TimeZone="local"
         isLoading={createTodoHook.isGraphLoading}
       />
