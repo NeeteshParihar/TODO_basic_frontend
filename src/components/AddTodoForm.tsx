@@ -1,24 +1,14 @@
-import { useState } from "react";
-import { Plus, X, CheckCircle2, AlertCircle } from "lucide-react";
-import useCreateTodo, {
-  type Itodo,
-  type IUseCreateTodoReturn,
-} from "../hooks/createTodo";
-
-import type { ITodo } from "../types/todo";
-import { type SetTodos } from "../hooks/todo";
-
+import { CheckCircle2, AlertCircle } from "lucide-react";
+import { type IUseCreateTodoReturn } from "../hooks/createTodo";
 import TodoInputs from "./TodoInputs";
-import DisplayTimeGraph from "./DisplayTimeGraph";
 
 const AddTodoForm = ({
-  todos,
-  setTodos,
+  createTodoHook,
+  handleSubmit,
 }: {
-  setTodos: SetTodos;
-  todos: ITodo[];
+  createTodoHook: IUseCreateTodoReturn;
+  handleSubmit: (e: React.FormEvent) => void;
 }) => {
-  const [selectedHour, setSelectedHour] = useState<number>(0);
   const {
     title,
     setTitle,
@@ -28,45 +18,11 @@ const AddTodoForm = ({
     setTime,
     loading,
     error,
-    createTodo,
     success,
-    graph,
-    setGraph,
-    isGraphLoading,
-  }: IUseCreateTodoReturn = useCreateTodo();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const newTodo = await createTodo();
-    console.log("inside the create todod");
-    if (newTodo) {
-      todos.push(newTodo);
-      for (let i = todos.length - 2; i >= 0; i--) {
-        if (new Date(todos[i].date) < new Date(todos[i + 1].date)) {
-          const greater = todos[i + 1];
-          todos[i + 1] = todos[i];
-          todos[i] = greater;
-        }
-      }
-      setTodos([...todos]);
-    }
-
-    const newTodoDate = newTodo?.date;
-    const hrs = new Date(newTodoDate as string).getUTCHours();
-    const mins = new Date( newTodoDate as string ).getUTCMinutes();    
-
-     if( !graph[hrs]) graph[hrs] = [];
-     if( !graph[hrs].includes(mins)) graph[hrs].push(mins);
-
-
-     setGraph({...graph});
-    
-  };
+  } = createTodoHook;
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6 px-4">
-      {/* Conditional Rendering: Show button if display is false, otherwise show form */}
-
       <TodoInputs
         title={title}
         setTitle={setTitle}
@@ -77,15 +33,6 @@ const AddTodoForm = ({
         loading={loading}
         error={error}
         handleSubmit={handleSubmit}
-      />
-
-      <DisplayTimeGraph
-        graph={graph}
-        date={date}
-        selectedHour={selectedHour}
-        setSelectedHour={setSelectedHour}
-        TimeZone="local"
-        isLoading={isGraphLoading}
       />
 
       {success != null && (

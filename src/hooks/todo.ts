@@ -8,7 +8,7 @@ export type SetTodos = React.Dispatch<React.SetStateAction<ITodo[]>>;
 
 interface UseTodosReturn {
     todos: ITodo[];
-    setTodos?: SetTodos;
+    setTodos: SetTodos;
     loading: boolean;
     error: string | null;   
     hasNextPage: boolean;
