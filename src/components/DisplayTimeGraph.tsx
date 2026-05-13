@@ -6,21 +6,18 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 const DisplayTimeGraph = ({
     graph,
     date,
-    selectedHour,
-    setSelectedHour,
     TimeZone = "local",
     timeFormat = "12hrs",
     isLoading = false
 }: {
   graph: TimeGraph;
   date: string;
-  selectedHour: number ;
-  setSelectedHour: (hour: number) => void;
   TimeZone?: "local" | "utc";
   timeFormat?: "24hrs" | "12hrs";
   isLoading?: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(true);
+  const [selectedHour, setSelectedHour] = useState<number>(0);
 
   const localGraph: TimeGraph = TimeZone === "local"? toLocalTimeGraph(graph, date): graph;
 

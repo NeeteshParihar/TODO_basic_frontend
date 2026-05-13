@@ -6,24 +6,21 @@ import DisplayTimeGraph from "../components/DisplayTimeGraph";
 import { useTodos } from "../hooks/todo";
 import useCreateTodo from "../hooks/createTodo";
 
-const getToday = () => {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  return date;
-};
-
-const getNextDay = (today: Date) => {
-  const tommarow = new Date(
-    today.getTime() + 24 * 60 * 60 * 1000,
-  ).toISOString();
-  return new Date(tommarow);
-};
+import { useFetchTimeGraph, type IUseFetchTimeGraph } from "../hooks/useFetchTimeGraph";
 
 export default function Todo() {
-  
-  const today = getToday();
-  const tommarow = getNextDay(today);
 
+  const today = new Date();
+
+  const [date, setDate] = useState(today.toISOString().split("T")[0]);
+  const [time, setTime] = useState(
+    today.toTimeString().split(" ")[0].slice(0, 5),
+  );
+
+  const startDate = new Date(date);
+  startDate.setHours(0, 0, 0, 0);
+  const endDate = new Date(startDate);
+  endDate.setHours(23, 59, 59, 999);
   const {
     todos,
     setTodos,
@@ -34,9 +31,12 @@ export default function Todo() {
     refetch,
     loadMore,
   } = useTodos({
-    startDate: today,
-    endDate: tommarow,
+    startDate,
+    endDate,
   });
+
+  const {error, graph, isGraphLoading, setGraph}: IUseFetchTimeGraph = useFetchTimeGraph(date);
+
 
   const createTodoHook = useCreateTodo();
   const [selectedHour, setSelectedHour] = useState<number>(0);
@@ -60,7 +60,8 @@ export default function Todo() {
       const mins = new Date(newTodoDate).getUTCMinutes();
 
       if (!createTodoHook.graph[hrs]) createTodoHook.graph[hrs] = [];
-      if (!createTodoHook.graph[hrs].includes(mins)) createTodoHook.graph[hrs].push(mins);
+      if (!createTodoHook.graph[hrs].includes(mins))
+        createTodoHook.graph[hrs].push(mins);
 
       createTodoHook.setGraph({ ...createTodoHook.graph });
     }
@@ -68,17 +69,17 @@ export default function Todo() {
 
   return (
     <div className="space-y-8 pb-12">
-      <AddTodoForm 
+      <AddTodoForm
         createTodoHook={createTodoHook}
         handleSubmit={handleSubmit}
       />
-      
-      <DisplayTimeGraph 
-        graph={createTodoHook.graph} 
-        date={createTodoHook.date} 
-        selectedHour={selectedHour} 
-        setSelectedHour={setSelectedHour} 
-        TimeZone="local" 
+
+      <DisplayTimeGraph
+        graph={createTodoHook.graph}
+        date={createTodoHook.date}
+        selectedHour={selectedHour}
+        setSelectedHour={setSelectedHour}
+        TimeZone="local"
         isLoading={createTodoHook.isGraphLoading}
       />
 
