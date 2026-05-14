@@ -1,25 +1,38 @@
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { type IUseCreateTodoReturn } from "../hooks/createTodo";
 import TodoInputs from "./TodoInputs";
+import useCreateTodo from "../hooks/useCreateTodo";
+import type { ITodo, TimeGraph } from "../types/todo";
+
+interface AddTodoFormProps {
+  todos: ITodo[];
+  setTodos: React.Dispatch<React.SetStateAction<ITodo[]>>;
+  date: string;
+  setDate: React.Dispatch<React.SetStateAction<string>>;
+  time: string;
+  setTime: React.Dispatch<React.SetStateAction<string>>;
+  graph: TimeGraph;
+  setGraph: React.Dispatch<React.SetStateAction<TimeGraph>>;
+}
 
 const AddTodoForm = ({
-  createTodoHook,
-  handleSubmit,
-}: {
-  createTodoHook: IUseCreateTodoReturn;
-  handleSubmit: (e: React.FormEvent) => void;
-}) => {
-  const {
-    title,
-    setTitle,
+  date,
+  setDate,
+  time,
+  setTime,
+  todos,
+  setTodos,
+  graph,
+  setGraph,
+}: AddTodoFormProps) => {
+  
+  const { title, setTitle, loading, error, success, handleSubmit } = useCreateTodo({
     date,
-    setDate,
     time,
-    setTime,
-    loading,
-    error,
-    success,
-  } = createTodoHook;
+    todos,
+    setTodos,
+    graph,
+    setGraph,
+  });
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6 px-4">

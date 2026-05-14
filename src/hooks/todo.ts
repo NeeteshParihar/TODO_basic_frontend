@@ -21,6 +21,10 @@ interface UseTodosReturn {
 
 export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
 
+    console.log("inside the useTodos")
+    console.log(initialParams);
+
+    // todos results and its response flags
     const [todos, setTodos] = useState<ITodo[]>([]);
     const [hasNextPage, setHasNextPage] = useState<boolean>(false);
     const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -33,10 +37,10 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
     const nextCursorRef = useRef<string | null>(null);
     const hasNextPageRef = useRef<boolean>(false);
     const loadingRef = useRef<boolean>(false);
-
     // Keep refs in sync with state
     nextCursorRef.current = nextCursor;
     hasNextPageRef.current = hasNextPage;
+    
 
     // REPLACE todos — used for filter changes or initial load
     const fetchTodos = useCallback(async (params: ItodoParams = initialParams) => {

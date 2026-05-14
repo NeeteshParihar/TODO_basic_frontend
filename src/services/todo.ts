@@ -12,6 +12,8 @@ export const getTodos = async ({
     nextCursor
 }: ItodoParams): Promise<ITodoResponse> => {
 
+    
+
     const params = Object.fromEntries(
         Object.entries({
             startDate,
@@ -21,7 +23,6 @@ export const getTodos = async ({
             cursor: nextCursor
         }).filter(([_, value]) => value !== undefined && value !== null)
     );
-
     const res = await api.get(`http://localhost:3000/api/todo/get`, {
         withCredentials: true,
         params
@@ -34,13 +35,14 @@ export const getTodos = async ({
 
 export const createTodo = async ({
     title,
-    date
+    date,
+    time
 }: IinputTodo) => {
 
-
+    const todoDate = new Date(`${date}T${time}`).toISOString();
     const res = await api.post(
         "http://localhost:3000/api/todo",
-        { title, date },
+        { title, date: todoDate },
         {
             withCredentials: true,
         }
