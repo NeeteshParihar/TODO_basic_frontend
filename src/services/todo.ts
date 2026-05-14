@@ -61,4 +61,12 @@ export const getTodoDateGraph = async (date: string) => {
     })  
 
     return res.data;
+};
+
+export const deleteTodoService = async ( _id: string ) =>{
+    const res = await api.delete(`http://localhost:3000/api/todo/${_id}`, {
+        withCredentials: true,
+    })
+    return res.data;
 }
+
