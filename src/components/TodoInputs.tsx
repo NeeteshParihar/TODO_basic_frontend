@@ -27,22 +27,21 @@ const TodoInputs = ({
   const [display, setDisplay] = useState(false);
   return (
     <>
-      {!display ? (
-        <div className="flex items-center justify-between w-full">
-          <p className="font-medium text-lg text-gray-500">Get started here</p>
-          <button
-            onClick={() => setDisplay(true)}
-            className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer font-medium"
-          >
-            <Plus size={20} />
-            Add Task
-          </button>
-        </div>
-      ) : (
-        /* The Task Creation Form */
+      <div className={`flex items-center justify-between w-full transition-all duration-300 ${display ? "opacity-0 h-0 overflow-hidden pointer-events-none" : "opacity-100"}`}>
+        <p className="font-medium text-lg text-gray-500">Get started here</p>
+        <button
+          onClick={() => setDisplay(true)}
+          className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer font-medium"
+        >
+          <Plus size={20} />
+          Add Task
+        </button>
+      </div>
+
+      <div className={`transition-all duration-300 origin-top ${display ? "opacity-100 scale-100" : "opacity-0 scale-95 h-0 overflow-hidden pointer-events-none"}`}>
         <form
           onSubmit={handleSubmit}
-          className={`bg-white border border-gray-200 p-6 rounded-lg shadow-sm animate-in fade-in slide-in-from-top-2 relative transition-opacity duration-200 ${loading ? "opacity-50 pointer-events-none" : ""}`}
+          className={`bg-white border border-gray-200 p-6 rounded-lg shadow-sm relative transition-opacity duration-200 ${loading ? "opacity-50 pointer-events-none" : ""}`}
         >
           {loading && (
             <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 overflow-hidden rounded-t-lg">
@@ -131,7 +130,7 @@ const TodoInputs = ({
             </button>
           </div>
         </form>
-      )}
+      </div>
       {display && error && (
         <p className="text-red-500 text-sm mt-2 text-center">{error}</p>
       )}

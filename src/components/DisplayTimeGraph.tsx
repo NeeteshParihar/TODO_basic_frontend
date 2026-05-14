@@ -8,14 +8,17 @@ const DisplayTimeGraph = ({
     date,
     TimeZone = "local",
     timeFormat = "12hrs",
-    isLoading = false
+    isLoading = false,
+    error
 }: {
   graph: TimeGraph;
   date: string;
   TimeZone?: "local" | "utc";
   timeFormat?: "24hrs" | "12hrs";
   isLoading?: boolean;
+  error: string | null
 }) => {
+
   const [isOpen, setIsOpen] = useState(true);
   const [selectedHour, setSelectedHour] = useState<number>(0);
 
@@ -56,10 +59,22 @@ const DisplayTimeGraph = ({
       </div>
 
       <div className={`flex flex-col gap-10 transition-all duration-500 ease-in-out overflow-hidden ${
-        isOpen ? "opacity-100 max-h-[2000px]" : "opacity-0 max-h-0 pointer-events-none"
+        isOpen ? "max-h-[2000px]" : "max-h-0 pointer-events-none"
       }`}>
+        {error ? (
+          <div className="w-full bg-red-50 border border-red-100 p-8 rounded-2xl text-center flex flex-col items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
+            <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center">
+              <span className="text-2xl">⚠️</span>
+            </div>
+            <h4 className="text-red-900 font-bold">Problem fetching timeline</h4>
+            <p className="text-red-600 text-sm max-w-xs">
+              Please reload the page or contact us if the issue persists.
+            </p>
+          </div>
+        ) : (
+          <>
         {/* Hours Grid Section */}
-        <div className="w-full bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+        <div className={`w-full bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0"}`}>
           {isLoading && (
             <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-50 flex items-center justify-center">
               <div className="flex gap-2">
@@ -127,7 +142,7 @@ const DisplayTimeGraph = ({
 
         {/* Minutes Grid Section */}
         <div
-          className={`w-full transition-all duration-500 transform ${selectedHour !== null ? "translate-y-0 opacity-100" : "translate-y-4 opacity-40 pointer-events-none"}`}
+          className={`w-full transition-all duration-500 transform ${selectedHour !== null && isOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none"}`}
         >
           <div className="bg-gray-50/50 p-6 rounded-2xl border border-dashed border-gray-200 relative overflow-hidden">
              {isLoading && (
@@ -191,7 +206,8 @@ const DisplayTimeGraph = ({
             </span>
           </div>
         </div>
-
+          </>
+        )}
       </div>
     </div>
   );

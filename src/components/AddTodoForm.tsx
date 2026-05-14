@@ -1,11 +1,6 @@
-import { useCallback, useState } from "react";
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { createTodo } from "../services/todo";
-
 import TodoInputs from "./TodoInputs";
-
-// custom hook
-import useLocalStorage from "../hooks/useLocalStorage";
+import useCreateTodo from "../hooks/useCreateTodo";
 import type { ITodo, TimeGraph } from "../types/todo";
 
 interface AddTodoFormProps {
@@ -23,45 +18,24 @@ const AddTodoForm = ({
   date,
   setDate,
   time,
-  setTime,  
+  setTime,
   todos,
   setTodos,
   graph,
-  setGraph
-  
+  setGraph,
 }: AddTodoFormProps) => {
-
- const [title, setTitle] = useLocalStorage("title", ""); 
- const [loading, setLoading] = useState<boolean>(false);
- const [error, setError] = useState<string | null>(null);
- const [success, setSuccess] = useState<boolean | null>(null);
-
- const handleSubmit = useCallback( async () => {
-
-   setLoading(true);
-   setError(null);
-  try{
-    const res = await createTodo({title, date, time});
-    if (!res.success) throw new Error("Network response not ok");
-
-    const newTodo = res.data.todo;
-
-    console.log("new Todo created", newTodo)
-
-    setSuccess(true);
-  }catch(err: any){
-    console.log("error creating todo", err);
-    setError(err?.response?.data?.message || "Failed to create todo");
-    setSuccess(false);
-  }finally{
-    setLoading(false);
-  }
-
- }, [title, date, time]);
+  
+  const { title, setTitle, loading, error, success, handleSubmit } = useCreateTodo({
+    date,
+    time,
+    todos,
+    setTodos,
+    graph,
+    setGraph,
+  });
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6 px-4">
-
       <TodoInputs
         title={title}
         setTitle={setTitle}
@@ -86,7 +60,6 @@ const AddTodoForm = ({
           <span>{success ? "Success" : "Failed"}</span>
         </div>
       )}
-      
     </div>
   );
 };

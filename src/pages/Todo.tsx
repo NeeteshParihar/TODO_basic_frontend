@@ -1,17 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AddTodoForm from "../components/AddTodoForm";
 import DisplayTodo from "../components/DisplayTodo";
 import DisplayTimeGraph from "../components/DisplayTimeGraph";
 
 import { useTodos } from "../hooks/todo";
-import useCreateTodo from "../hooks/createTodo";
 
 import { useFetchTimeGraph, type IUseFetchTimeGraph } from "../hooks/useFetchTimeGraph";
 
 export default function Todo() {
 
   const today = new Date();
-
   const [date, setDate] = useState(today.toISOString().split("T")[0]);
   const [time, setTime] = useState(
     today.toTimeString().split(" ")[0].slice(0, 5),
@@ -19,8 +17,9 @@ export default function Todo() {
 
   const startDate = new Date(date);
   startDate.setHours(0, 0, 0, 0);
-  const endDate = new Date(startDate);
+  const endDate = new Date(date);
   endDate.setHours(23, 59, 59, 999);
+
   const {
     todos,
     setTodos,
@@ -37,38 +36,24 @@ export default function Todo() {
 
   const {error, graph, isGraphLoading, setGraph}: IUseFetchTimeGraph = useFetchTimeGraph(date);
 
+  const fetchId = useRef<any>(null);
 
-  const createTodoHook = useCreateTodo();
-  const [selectedHour, setSelectedHour] = useState<number>(0);
+  useEffect(( ) => {
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const newTodo = await createTodoHook.createTodo();
-    if (newTodo) {
-      todos.push(newTodo);
-      for (let i = todos.length - 2; i >= 0; i--) {
-        if (new Date(todos[i].date) < new Date(todos[i + 1].date)) {
-          const greater = todos[i + 1];
-          todos[i + 1] = todos[i];
-          todos[i] = greater;
-        }
-      }
-      setTodos([...todos]);
+    if( fetchId.current ) clearTimeout(fetchId.current);
+    setTimeout( () =>{
+      setTodos([]);
+        refetch({
+          startDate: startDate,
+          endDate: endDate
+        })
+    }, 500)
 
-      const newTodoDate = newTodo.date;
-      const hrs = new Date(newTodoDate).getUTCHours();
-      const mins = new Date(newTodoDate).getUTCMinutes();
-
-      if (!createTodoHook.graph[hrs]) createTodoHook.graph[hrs] = [];
-      if (!createTodoHook.graph[hrs].includes(mins))
-        createTodoHook.graph[hrs].push(mins);
-
-      createTodoHook.setGraph({ ...createTodoHook.graph });
-    }
-  };
+  }, [date])
 
   return (
     <div className="space-y-8 pb-12">
+
       <AddTodoForm
        date={date}
        setDate={setDate}
@@ -81,10 +66,11 @@ export default function Todo() {
       />
 
       <DisplayTimeGraph
-        graph={createTodoHook.graph}
-        date={createTodoHook.date}       
+        graph={graph}
+        date={date}       
         TimeZone="local"
-        isLoading={createTodoHook.isGraphLoading}
+        isLoading={isGraphLoading}
+        error={error}
       />
 
       <DisplayTodo
@@ -93,6 +79,7 @@ export default function Todo() {
         loading={todosLoading}
         onLoadMore={loadMore}
       />
+
     </div>
   );
 }
