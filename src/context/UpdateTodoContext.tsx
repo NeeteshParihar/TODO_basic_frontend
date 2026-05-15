@@ -55,7 +55,7 @@ export const UpdateTodoContextProvider = ({
   const ctx = useContext(AllTodoPageContext) || useContext(TodoPageContext);
 
   if (!ctx)
-    return new Error(
+    throw new Error(
       "can't use AllTodoPageContext and TodoPageContext in updateTodoContext!",
     );
 
