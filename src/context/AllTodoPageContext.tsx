@@ -15,6 +15,8 @@ interface AllTodoPageContextValue {
   refetch: (params?: ItodoParams) => void;
   loadMore: () => void;
   handleDelete: (id: string, date?: string) => Promise<void>;
+  handleUpdate: (updatesInTodo: IUpdateTodoParams, originalTodo: ITodo) => Promise<void>;
+
 }
 
 // ─── Context ─────────────────────────────────────────────────────────────────
@@ -106,6 +108,7 @@ export const AllTodoPageProvider = ({
         refetch,
         loadMore,
         handleDelete,
+        handleUpdate
       }}
     >
       {children}
