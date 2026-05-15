@@ -13,7 +13,7 @@ export interface ITodo {
     title: string;
     isCompleted: boolean;
     date: string;    
-    _v: number;
+    _v?: number;
 }
 
 export interface ITodoResponse {
