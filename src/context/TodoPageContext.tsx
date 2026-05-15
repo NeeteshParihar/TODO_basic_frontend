@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTodos } from "../hooks/todo";
 import { useFetchTimeGraph } from "../hooks/useFetchTimeGraph";
-import { deleteTodoService } from "../services/todo";
+import { deleteTodoService, updateTodoService } from "../services/todo";
 
-import type { ITodo, ItodoParams, TimeGraph } from "../types/todo";
+import type { ITodo, ItodoParams, TimeGraph, IUpdateTodoParams} from "../types/todo";
 
 // ─── Shape ───────────────────────────────────────────────────────────────────
 
@@ -32,6 +32,7 @@ interface TodoPageContextValue {
 
   // actions
   handleDelete: (id: string, todoDate: string) => Promise<void>;
+  handleUpdate: (updatesInTodo: IUpdateTodoParams, originalTodo: ITodo) => Promise<void>;
 }
 
 // ─── Context ─────────────────────────────────────────────────────────────────
@@ -101,6 +102,76 @@ export const TodoPageProvider = ({
     }
   };
 
+    const handleUpdate = async (
+      updatesInTodo: IUpdateTodoParams,
+      originalTodo: ITodo,
+    ) => {
+      const { _id } = updatesInTodo;
+      try {
+        const res = await updateTodoService(updatesInTodo);
+        if (!res.success) throw new Error("Error Updating the Todo!");
+        const updatedTodo: ITodo = res.todo;
+  
+        const isDateChange = updatedTodo.date !== originalTodo.date;
+  
+        const updatedTodosList = isDateChange
+          ? todos.filter((todo) => todo._id != _id)
+          : [...todos];
+  
+        if (isDateChange) {
+          updatedTodosList.push(updatedTodo);
+  
+          for (let i = updatedTodosList.length - 2; i >= 0; i--) {
+            if (
+              new Date(updatedTodosList[i].date) <
+              new Date(updatedTodosList[i + 1].date)
+            ) {
+              const temp = updatedTodosList[i];
+              updatedTodosList[i] = updatedTodosList[i + 1];
+              updatedTodosList[i + 1] = temp;
+            }
+          }
+        } else {
+          const index = updatedTodosList.findIndex((todo) => todo._id === _id);
+          if (index !== -1) {
+            updatedTodosList[index] = updatedTodo;
+          }
+        }
+  
+        setTodos(updatedTodosList);
+
+        if( !isDateChange ) return;
+
+        // now updating the graph
+        // remove previous and add new date to the graph
+
+        const prevHrs = new Date(originalTodo.date).getUTCHours();
+        const prevMins = new Date(originalTodo.date).getUTCMinutes();
+
+        let newGraph = { ...graph };
+
+        // remove previous
+        newGraph[prevHrs] = newGraph[prevHrs].filter((min: number) => min !== prevMins);
+        if (newGraph[prevHrs].length === 0) {
+          delete newGraph[prevHrs];
+        }
+
+        //add newDates 
+        const newHrs = new Date(updatedTodo.date).getUTCHours();
+        const newMins = new Date(updatedTodo.date).getUTCMinutes();
+
+        if (!newGraph[newHrs]) {
+          newGraph[newHrs] = [];
+        }
+        newGraph[newHrs].push(newMins);
+        setGraph(newGraph);     
+
+      } catch (error) {
+        console.error("Update Error:", error);
+        throw error;
+      }
+    };
+
   useEffect(() => {
     if (fetchId.current) clearTimeout(fetchId.current);
     fetchId.current = setTimeout(() => {
@@ -129,6 +200,7 @@ export const TodoPageProvider = ({
         isGraphLoading,
         graphError,
         handleDelete,
+        handleUpdate
       }}
     >
       {children}
@@ -137,10 +209,10 @@ export const TodoPageProvider = ({
 };
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
-
 export const useTodoPage = (): TodoPageContextValue => {
   const ctx = useContext(TodoPageContext);
   if (!ctx)
     throw new Error("useTodoPage must be used inside <TodoPageProvider>");
   return ctx;
 };
+

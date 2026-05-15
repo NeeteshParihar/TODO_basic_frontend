@@ -37,6 +37,7 @@ const Todo = ({
      const res =  await contextDelete(_id, date);    
     } catch (err: any) {
       setError(err?.response?.data?.message || err.message );
+      console.error(err);
     } finally {
       setProcessing(false);
     }

@@ -74,19 +74,28 @@ export const updateTodoService = async ( {
     _id,
     title,
     date,
-    time
+    time,
+    isCompleted
 }: {
     _id: string;
     title?: string;
     date?: string;
     time?: string;
+    isCompleted?: boolean;
 }) => {
-    
-    const todoDate = new Date(`${date}T${time}`).toISOString();
-    const res = await api.put(`http://localhost:3000/api/todo/${_id}`, {
-        title,
-        date: todoDate
-    }, {
+
+    const data: any = {};
+
+    if (title !== undefined && title !== null) data.title = title;
+    if (isCompleted !== undefined && isCompleted !== null) data.isCompleted = isCompleted;
+
+    if (date && time) {
+        data.date = new Date(`${date}T${time}`).toISOString();
+    } else if (date) {
+        data.date = new Date(date).toISOString();
+    }
+
+    const res = await api.patch(`http://localhost:3000/api/todo/${_id}`, data, {
         withCredentials: true,
     })
     return res.data;

@@ -36,3 +36,11 @@ export interface IinputTodo {
 export interface TimeGraph {
     [key: number | string ]: number[];
 }
+
+export interface IUpdateTodoParams {
+  _id: string;
+  title?: string;
+  date?: string;
+  time?: string;
+  isCompleted?: boolean;
+}
