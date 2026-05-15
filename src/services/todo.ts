@@ -70,3 +70,24 @@ export const deleteTodoService = async ( _id: string ) =>{
     return res.data;
 }
 
+export const updateTodoService = async ( {
+    _id,
+    title,
+    date,
+    time
+}: {
+    _id: string;
+    title?: string;
+    date?: string;
+    time?: string;
+}) => {
+    
+    const todoDate = new Date(`${date}T${time}`).toISOString();
+    const res = await api.put(`http://localhost:3000/api/todo/${_id}`, {
+        title,
+        date: todoDate
+    }, {
+        withCredentials: true,
+    })
+    return res.data;
+}

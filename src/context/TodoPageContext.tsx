@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTodos } from "../hooks/todo";
 import { useFetchTimeGraph } from "../hooks/useFetchTimeGraph";
+import { deleteTodoService } from "../services/todo";
 
 import type { ITodo, ItodoParams, TimeGraph } from "../types/todo";
 
@@ -29,6 +30,8 @@ interface TodoPageContextValue {
   isGraphLoading: boolean;
   graphError: string | null;
 
+  // actions
+  handleDelete: (id: string, todoDate: string) => Promise<void>;
 }
 
 // ─── Context ─────────────────────────────────────────────────────────────────
@@ -36,12 +39,16 @@ interface TodoPageContextValue {
 export const TodoPageContext = createContext<TodoPageContextValue | null>(null);
 // ─── Provider ────────────────────────────────────────────────────────────────
 
-
-export const TodoPageProvider = ({ children }: { children: React.ReactNode }) => {
-  
+export const TodoPageProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
   const today = new Date();
-  const [date, setDate] = useState(today.toLocaleDateString('en-CA')); // it give the date in the format: YYYY:MM:DD
-  const [time, setTime] = useState(today.toTimeString().split(" ")[0].slice(0, 5));
+  const [date, setDate] = useState(today.toLocaleDateString("en-CA")); // it give the date in the format: YYYY:MM:DD
+  const [time, setTime] = useState(
+    today.toTimeString().split(" ")[0].slice(0, 5),
+  );
 
   const [year, month, day] = date.split("-").map(Number);
   const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
@@ -64,8 +71,35 @@ export const TodoPageProvider = ({ children }: { children: React.ReactNode }) =>
     isGraphLoading,
     setGraph,
   } = useFetchTimeGraph(date);
- 
+
   const fetchId = useRef<any>(null);
+
+  const handleDelete = async (id: string, todoDate: string) => {
+    try {
+      const res = await deleteTodoService(id);
+      if (!res.success) throw new Error("Error Deleting the Todo!");
+
+      // Update todos list
+      setTodos((prev) => prev.filter((todo) => todo._id !== id));
+
+      // Update graph
+      const dateObj = new Date(todoDate);
+      const hrs = dateObj.getUTCHours();
+      const mins = dateObj.getUTCMinutes();
+
+      const newGraph = { ...graph };
+      if (newGraph[hrs]) {
+        newGraph[hrs] = newGraph[hrs].filter((min: number) => min !== mins);
+        if (newGraph[hrs].length === 0) {
+          delete newGraph[hrs];
+        }
+        setGraph(newGraph);
+      }
+    } catch (error) {
+      console.error("Delete Error:", error);
+      throw error;
+    }
+  };
 
   useEffect(() => {
     if (fetchId.current) clearTimeout(fetchId.current);
@@ -94,6 +128,7 @@ export const TodoPageProvider = ({ children }: { children: React.ReactNode }) =>
         setGraph,
         isGraphLoading,
         graphError,
+        handleDelete,
       }}
     >
       {children}
@@ -105,6 +140,7 @@ export const TodoPageProvider = ({ children }: { children: React.ReactNode }) =>
 
 export const useTodoPage = (): TodoPageContextValue => {
   const ctx = useContext(TodoPageContext);
-  if (!ctx) throw new Error("useTodoPage must be used inside <TodoPageProvider>");
+  if (!ctx)
+    throw new Error("useTodoPage must be used inside <TodoPageProvider>");
   return ctx;
 };

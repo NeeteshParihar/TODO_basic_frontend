@@ -1,8 +1,8 @@
 import type { ITodo } from "../types/todo";
 
 import { deleteTodoService } from "../services/todo";
-import { Pencil, Trash2 } from "lucide-react";
-import { useContext, useState } from "react";
+import { Pencil, Trash2, AlertCircle } from "lucide-react";
+import { useContext, useState, useEffect } from "react";
 
 // import the contexts
 import { AllTodoPageContext } from "../context/AllTodoPageContext";
@@ -20,45 +20,37 @@ const Todo = ({
   date,
   displayOption,
 }: TodoParams) => {
+  
   const [processing, setProcessing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { todos, setTodos } =
-    useContext(TodoPageContext) || useContext(AllTodoPageContext) || {}
-  const { graph, setGraph } = useContext(TodoPageContext) || {};
+  const ctx = useContext(TodoPageContext) || useContext(AllTodoPageContext);
 
-  console.log("the graph is : ", graph);
+  if (!ctx) return null; // Should not happen
 
-  const handleDelete = async () => {
+  const { handleDelete: contextDelete } = ctx;
+
+  const onLocalDelete = async () => {
     setProcessing(true);
     setError(null);
     try {
-      const res = await deleteTodoService(_id);
-      if (!res.success) throw new Error("Error Deleting the Todo!");
-      //  update the todo
-      setTodos(todos.filter((todo) => todo._id !== _id));
-
-      //  the graph stores time in utc we stores date and time equivalent to utc we just convert it into local when neeeded
-      const hrs = new Date(date).getUTCHours();
-      const mins = new Date(date).getUTCMinutes();
-
-      if (graph && setGraph) {
-        const newGraph = { ...graph };
-        if (newGraph[hrs])
-          newGraph[hrs] = newGraph[hrs].filter((min: number) => min !== mins);
-        if (newGraph[hrs] && newGraph[hrs].length == 0) delete newGraph[hrs];
-
-        setGraph(newGraph);
-      }
-    } catch (error) {
-      console.log(error);
+     const res =  await contextDelete(_id, date);    
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err.message );
     } finally {
       setProcessing(false);
     }
   };
 
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => setError(null), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
+
   return (
-    <div className={`flex items-center justify-between gap-4 p-4 border-b border-gray-100 hover:bg-gray-50 transition-all group ${
+    <div className={`flex items-center relative justify-between gap-4 p-4 border-b border-gray-100 hover:bg-gray-50 transition-all group ${
       processing ? "opacity-50 pointer-events-none bg-gray-50" : ""
     }`}>
 
@@ -95,7 +87,7 @@ const Todo = ({
           <Pencil size={18} />
         </button>
         <button
-          onClick={handleDelete}
+          onClick={onLocalDelete}
           disabled={processing}
           className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors disabled:opacity-50"
           title="Delete task"
@@ -103,6 +95,14 @@ const Todo = ({
           <Trash2 size={18} />
         </button>
       </div>
+
+      {error && (
+        <div className="absolute left-1/2 top-1/2  -translate-x-1/2  -translate-y-1/2 bg-red-50 text-red-600 text-[10px] px-2 py-1 rounded border border-red-100 flex items-center gap-1 animate-in fade-in slide-in-from-bottom-1">
+         <AlertCircle size={10} />
+         <p>  {error} </p>
+        </div>
+      )}
+
     </div>
   );
 };
