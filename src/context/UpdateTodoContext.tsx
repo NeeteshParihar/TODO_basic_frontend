@@ -83,3 +83,11 @@ export const UpdateTodoContextProvider = ({
     </UpdateTodoContext>
   );
 };
+
+export const useUpdateTodo = () => {
+  const context = useContext(UpdateTodoContext);
+  if (!context) {
+    throw new Error("useUpdateTodo must be used within UpdateTodoContextProvider");
+  }
+  return context;
+};

@@ -1,6 +1,6 @@
 import { UpdateTodoContextProvider } from "../context/UpdateTodoContext";
 import type { ITodo } from "../types/todo";
-import DisplayTimeGraph from "./DisplayTimeGraph";
+import DisplayTimeGraphInUpdate from "./DisplayTimeGraphInUpdate";
 
 const UpdateTodo = ({
   originalTodo,
@@ -12,7 +12,7 @@ const UpdateTodo = ({
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-white/80 backdrop-blur-sm">
       <UpdateTodoContextProvider originalTodo={originalTodo}>
-       
+        <DisplayTimeGraphInUpdate />
       </UpdateTodoContextProvider>
     </div>
   );
