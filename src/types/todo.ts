@@ -38,7 +38,6 @@ export interface TimeGraph {
 }
 
 export interface IUpdateTodoParams {
-  _id: string;
   title?: string;
   date?: string;
   time?: string;

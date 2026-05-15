@@ -17,7 +17,7 @@ const TimeGraph = ({
   error,
   timeFormat,
 }: TimeGraphProps) => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [selectedHour, setSelectedHour] = useState<number>(0);
 
   const getHour = (hour: number) => {

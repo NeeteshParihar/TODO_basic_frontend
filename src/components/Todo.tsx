@@ -2,7 +2,7 @@ import type { ITodo } from "../types/todo";
 
 import { deleteTodoService } from "../services/todo";
 import { Pencil, Trash2, AlertCircle } from "lucide-react";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 
 // import the contexts
 import { AllTodoPageContext } from "../context/AllTodoPageContext";
@@ -30,7 +30,7 @@ const Todo = ({
 
   if (!ctx) return null; // Should not happen
 
-  const { handleDelete: contextDelete } = ctx;
+  const { handleDelete: contextDelete, handleUpdate } = ctx;
 
   const onLocalDelete = async () => {
     setProcessing(true);
@@ -45,6 +45,33 @@ const Todo = ({
     }
   };
 
+  const UpdateTimerId = useRef<number | null>(null);
+
+  const handleTodoUpdate = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const status = e.target.checked;
+    const originalTodo = { _id, user, title, isCompleted, date };
+    setProcessing(true);
+    setError(null);
+    if (UpdateTimerId.current) clearTimeout(UpdateTimerId.current);
+    UpdateTimerId.current = setTimeout(async () => {
+      try {
+        console.log("printing the status : ",status);
+        const res = await handleUpdate(
+          { isCompleted: status },
+          originalTodo,
+        );
+        console.log("printing the result");
+        console.log(res);
+      } catch (err: any) {
+        setError(err?.response?.data?.message || err.message);
+        console.error(err);
+      } finally {
+        setProcessing(false);
+      }
+    }, 100);
+  };
+
   useEffect(() => {
     if (error) {
       const timer = setTimeout(() => setError(null), 3000);
@@ -56,14 +83,16 @@ const Todo = ({
     <>
       <div
         className={`flex items-center relative justify-between gap-4 p-4 border-b border-gray-100 hover:bg-gray-50 transition-all group ${
-          processing ? "opacity-50 pointer-events-none bg-gray-50" : ""
+          processing 
+            ? "opacity-50 pointer-events-none bg-gray-50"
+            : ""
         }`}
       >
         <div className="flex items-center gap-4">
           <input
             type="checkbox"
             checked={isCompleted}
-            readOnly
+            onChange={handleTodoUpdate}
             className="w-5 h-5 accent-black"
           />
           <div>
@@ -85,7 +114,7 @@ const Todo = ({
 
         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
-            onClick={() => setEditMode(prev => !prev)}
+            onClick={() => setEditMode((prev) => !prev)}
             className="p-2 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"
             title="Edit task"
           >
@@ -109,9 +138,12 @@ const Todo = ({
         )}
       </div>
 
-      {
-        editMode && <UpdateTodo originalTodo={{_id, user, title, isCompleted, date}} setEditMode={setEditMode}/>
-      }
+      {editMode && (
+        <UpdateTodo
+          originalTodo={{ _id, user, title, isCompleted, date }}
+          setEditMode={setEditMode}
+        />
+      )}
     </>
   );
 };

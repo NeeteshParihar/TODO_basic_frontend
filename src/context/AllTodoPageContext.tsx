@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import { useTodos } from "../hooks/todo";
 import { deleteTodoService, updateTodoService } from "../services/todo";
 import type { ITodo, ItodoParams, IUpdateTodoParams } from "../types/todo";
+import { useUpdateTodo } from "./UpdateTodoContext";
 
 // ─── Shape ───────────────────────────────────────────────────────────────────
 
@@ -57,11 +58,18 @@ export const AllTodoPageProvider = ({
     updatesInTodo: IUpdateTodoParams,
     originalTodo: ITodo,
   ) => {
-    const { _id } = updatesInTodo;
+   const { _id } = originalTodo;
+
+    console.log("checking for updates");
+    console.log(updatesInTodo);
+   
     try {
-      const res = await updateTodoService(updatesInTodo);
+      const res = await updateTodoService({ _id, ...updatesInTodo});
+      
       if (!res.success) throw new Error("Error Updating the Todo!");
-      const updatedTodo: ITodo = res.todo;
+      const updatedTodo: ITodo = res.data.todo;    
+      console.log("printing the updates todod")
+      console.log(updatedTodo)
 
       const isDateChange = updatedTodo.date !== originalTodo.date;
 
