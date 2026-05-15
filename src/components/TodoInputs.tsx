@@ -1,29 +1,19 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import { useTodoPage } from "../context/TodoPageContext";
 
-interface TodoInputsProps {
-  title: string;
-  setTitle: (title: string) => void;
-  date: string;
-  setDate: (date: string) => void;
-  time: string;
-  setTime: (time: string) => void;
-  loading: boolean;
-  error: string | null;
-  handleSubmit: (e: React.FormEvent) => void;
-}
-
-const TodoInputs = ({
-  title,
-  setTitle,
-  date,
-  setDate,
-  time,
-  setTime,
-  loading,
-  error,
-  handleSubmit,
-}: TodoInputsProps) => {
+const TodoInputs = () => {
+  const { 
+    title, 
+    setTitle, 
+    date, 
+    setDate, 
+    time, 
+    setTime, 
+    createLoading: loading, 
+    createError: error, 
+    handleSubmit 
+  } = useTodoPage();
   const [display, setDisplay] = useState(false);
   return (
     <>

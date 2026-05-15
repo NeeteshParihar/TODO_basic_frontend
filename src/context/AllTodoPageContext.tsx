@@ -1,0 +1,44 @@
+import { createContext, useContext } from "react";
+import { useTodos } from "../hooks/todo";
+import type { ITodo, ItodoParams } from "../types/todo";
+
+// ─── Shape ───────────────────────────────────────────────────────────────────
+
+interface AllTodoPageContextValue {
+  todos: ITodo[];
+  loading: boolean;
+  error: string | null;
+  hasNextPage: boolean;
+  nextCursor: string | null;
+  refetch: (params?: ItodoParams) => void;
+  loadMore: () => void;
+}
+
+// ─── Context ─────────────────────────────────────────────────────────────────
+
+export const AllTodoPageContext = createContext<AllTodoPageContextValue | null>(null);
+
+// ─── Provider ────────────────────────────────────────────────────────────────
+
+export const AllTodoPageProvider = ({ children }: { children: React.ReactNode }) => {
+
+  const { todos, loading, error, hasNextPage, nextCursor, refetch, loadMore } = useTodos();
+
+  return (
+    <AllTodoPageContext.Provider
+      value={{ todos, loading, error, hasNextPage, nextCursor, refetch, loadMore }}
+    >
+      {children}
+    </AllTodoPageContext.Provider>
+  );
+};
+
+// ─── Hook ─────────────────────────────────────────────────────────────────────
+
+export const useAllTodoPage = (): AllTodoPageContextValue => {
+  const ctx = useContext(AllTodoPageContext);
+  if (!ctx) throw new Error("useAllTodoPage must be used inside <AllTodoPageProvider>");
+  return ctx;
+};
+
+

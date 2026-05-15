@@ -1,52 +1,13 @@
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import TodoInputs from "./TodoInputs";
-import useCreateTodo from "../hooks/useCreateTodo";
-import type { ITodo, TimeGraph } from "../types/todo";
+import { useTodoPage } from "../context/TodoPageContext";
 
-interface AddTodoFormProps {
-  todos: ITodo[];
-  setTodos: React.Dispatch<React.SetStateAction<ITodo[]>>;
-  date: string;
-  setDate: React.Dispatch<React.SetStateAction<string>>;
-  time: string;
-  setTime: React.Dispatch<React.SetStateAction<string>>;
-  graph: TimeGraph;
-  setGraph: React.Dispatch<React.SetStateAction<TimeGraph>>;
-}
-
-const AddTodoForm = ({
-  date,
-  setDate,
-  time,
-  setTime,
-  todos,
-  setTodos,
-  graph,
-  setGraph,
-}: AddTodoFormProps) => {
-  
-  const { title, setTitle, loading, error, success, handleSubmit } = useCreateTodo({
-    date,
-    time,
-    todos,
-    setTodos,
-    graph,
-    setGraph,
-  });
+const AddTodoForm = () => {
+  const { createLoading: loading, createError: error, createSuccess: success } = useTodoPage();
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6 px-4">
-      <TodoInputs
-        title={title}
-        setTitle={setTitle}
-        date={date}
-        setDate={setDate}
-        time={time}
-        setTime={setTime}
-        loading={loading}
-        error={error}
-        handleSubmit={handleSubmit}
-      />
+      <TodoInputs />
 
       {success != null && (
         <div

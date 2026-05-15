@@ -1,13 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useContext } from "react";
 import type { ITodo } from "../types/todo";
 import Todo from "./Todo";
 
-interface DisplayTodoProps {
-  todos: ITodo[];
-  hasNextPage: boolean;
-  loading: boolean;
-  onLoadMore: () => void;
-}
+// To make this component work in both Todo and AllTodo pages without props,
+// we'll try to consume from the TodoPageContext first, and if that fails,
+// we'll fall back to the AllTodoPageContext.
+import { TodoPageContext } from "../context/TodoPageContext";
+import { AllTodoPageContext } from "../context/AllTodoPageContext";
 
 // Returns "YYYY-MM-DD" from an ISO date string, ignoring time
 const getDateKey = (dateStr: string): string => {
@@ -30,13 +29,28 @@ const formatHeading = (dateKey: string): string => {
   });
 };
 
-const DisplayTodo = ({ todos, hasNextPage, loading, onLoadMore }: DisplayTodoProps) => {
+const DisplayTodo = () => {
+  // Determine context to use
+  const todoPageCtx = useContext(TodoPageContext);
+  const allTodoPageCtx = useContext(AllTodoPageContext);
+
+  const ctx = todoPageCtx || allTodoPageCtx;
+
+  if (!ctx) {
+    throw new Error("DisplayTodo must be used within either TodoPageProvider or AllTodoPageProvider");
+  }
+
+  // We map 'todosLoading' to 'loading' if coming from TodoPageContext
+  const todos = ctx.todos;
+  const hasNextPage = ctx.hasNextPage;
+  const loading = 'todosLoading' in ctx ? ctx.todosLoading : ctx.loading;
+  const onLoadMore = ctx.loadMore;
+
+
   // Sentinel element at the bottom of the list
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-
   useEffect(() => {
-
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 

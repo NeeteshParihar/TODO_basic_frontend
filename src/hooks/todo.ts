@@ -20,10 +20,7 @@ interface UseTodosReturn {
 }
 
 export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
-
-    console.log("inside the useTodos")
-    console.log(initialParams);
-
+    
     // todos results and its response flags
     const [todos, setTodos] = useState<ITodo[]>([]);
     const [hasNextPage, setHasNextPage] = useState<boolean>(false);
@@ -31,6 +28,9 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
+
+    // the Ref hooks are used here to solve concurrency problem like to stop refecthing the same todos because the cursor based pagination triggering it fast
+    // and also load more needs the values on which it will be called so we need these refs 
     // Tracks the latest filter params so loadMore can reuse them
     const currentParamsRef = useRef<ItodoParams>(initialParams);
     // Tracks the latest cursor so loadMore always reads the up-to-date value

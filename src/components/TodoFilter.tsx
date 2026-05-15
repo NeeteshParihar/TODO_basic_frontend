@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ItodoParams } from "../types/todo";
 import { Filter, Calendar, Settings2 } from "lucide-react";
+
+// Get context to trigger refetch
+import { useAllTodoPage } from "../context/AllTodoPageContext";
 
 // Zod schema with cross-field refinement: startDate <= endDate
 const filterSchema = z
@@ -27,11 +30,9 @@ const filterSchema = z
 
 type FilterFormData = z.infer<typeof filterSchema>;
 
-interface TodoFilterProps {
-  refetch: (params?: ItodoParams) => void;
-}
+const TodoFilter = () => {
 
-const TodoFilter = ({ refetch }: TodoFilterProps) => {
+  const { refetch } = useAllTodoPage();
   const [display, setDisplay] = useState(false);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
@@ -74,7 +75,7 @@ const TodoFilter = ({ refetch }: TodoFilterProps) => {
 
 
   return (
-    <div className="w-full max-w-4xl mx-auto fixed bottom-2 inset-x-0 bg-white  ">
+    <div className="w-full max-w-4xl mx-auto fixed bottom-2 z-10 inset-x-0 bg-white  ">
       {/* Mobile toggle button — only visible below sm */}
       <div className="md:hidden flex justify-end items-center mb-2 mx-5 bg-white">
         <button
