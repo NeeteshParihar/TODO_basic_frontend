@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTodos } from "../hooks/todo";
 import { useFetchTimeGraph } from "../hooks/useFetchTimeGraph";
-import useCreateTodo from "../hooks/useCreateTodo";
+
 import type { ITodo, ItodoParams, TimeGraph } from "../types/todo";
 
 // ─── Shape ───────────────────────────────────────────────────────────────────
@@ -29,13 +29,6 @@ interface TodoPageContextValue {
   isGraphLoading: boolean;
   graphError: string | null;
 
-  // form state
-  title: string;
-  setTitle: (value: string) => void;
-  createLoading: boolean;
-  createError: string | null;
-  createSuccess: boolean | null;
-  handleSubmit: (e: React.FormEvent) => Promise<void>;
 }
 
 // ─── Context ─────────────────────────────────────────────────────────────────
@@ -71,23 +64,7 @@ export const TodoPageProvider = ({ children }: { children: React.ReactNode }) =>
     isGraphLoading,
     setGraph,
   } = useFetchTimeGraph(date);
-
-  const {
-    title,
-    setTitle,
-    loading: createLoading,
-    error: createError,
-    success: createSuccess,
-    handleSubmit,
-  } = useCreateTodo({
-    date,
-    time,
-    todos,
-    setTodos,
-    graph,
-    setGraph,
-  });
-
+ 
   const fetchId = useRef<any>(null);
 
   useEffect(() => {
@@ -117,12 +94,6 @@ export const TodoPageProvider = ({ children }: { children: React.ReactNode }) =>
         setGraph,
         isGraphLoading,
         graphError,
-        title,
-        setTitle,
-        createLoading,
-        createError,
-        createSuccess,
-        handleSubmit,
       }}
     >
       {children}

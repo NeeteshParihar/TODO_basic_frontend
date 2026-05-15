@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toLocalTimeGraph } from "../utils/dateConversions";
 import type { TimeGraph } from "../types/todo";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useTodoPage } from "../context/TodoPageContext";
+import { useTodoPage  } from "../context/TodoPageContext";
 
 const DisplayTimeGraph = ({
   TimeZone = "local",
@@ -11,6 +11,7 @@ const DisplayTimeGraph = ({
   TimeZone?: "local" | "utc";
   timeFormat?: "24hrs" | "12hrs";
 }) => {
+
   const { graph, date, isGraphLoading: isLoading, graphError: error } = useTodoPage();
 
   const [isOpen, setIsOpen] = useState(true);

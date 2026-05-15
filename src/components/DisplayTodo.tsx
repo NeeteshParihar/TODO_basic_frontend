@@ -31,21 +31,23 @@ const formatHeading = (dateKey: string): string => {
 
 const DisplayTodo = () => {
   // Determine context to use
+  // when we will be at todo page it will give the todoPageCtx and when we will be at allTodo page it will give the allTodoPageCtx
   const todoPageCtx = useContext(TodoPageContext);
   const allTodoPageCtx = useContext(AllTodoPageContext);
 
   const ctx = todoPageCtx || allTodoPageCtx;
 
   if (!ctx) {
-    throw new Error("DisplayTodo must be used within either TodoPageProvider or AllTodoPageProvider");
+    throw new Error(
+      "DisplayTodo must be used within either TodoPageProvider or AllTodoPageProvider",
+    );
   }
 
   // We map 'todosLoading' to 'loading' if coming from TodoPageContext
   const todos = ctx.todos;
   const hasNextPage = ctx.hasNextPage;
-  const loading = 'todosLoading' in ctx ? ctx.todosLoading : ctx.loading;
+  const loading = ctx.todosLoading;
   const onLoadMore = ctx.loadMore;
-
 
   // Sentinel element at the bottom of the list
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -64,7 +66,7 @@ const DisplayTodo = () => {
       {
         // Start loading slightly before the user hits the very bottom
         rootMargin: "200px",
-      }
+      },
     );
 
     observer.observe(sentinel);
@@ -130,6 +132,7 @@ const DisplayTodo = () => {
       )}
     </div>
   );
+  
 };
 
 export default DisplayTodo;

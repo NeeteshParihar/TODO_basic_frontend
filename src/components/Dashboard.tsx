@@ -5,7 +5,7 @@ import Navbar from "./navbar";
 const Dashboard: FC = () => {
   return (
     <div className="min-h-screen border ">
-      <nav className="sticky top-5 z-50 ">
+      <nav className="sticky top-5 z-100 ">
         <Navbar/>
       </nav>
       <main>
