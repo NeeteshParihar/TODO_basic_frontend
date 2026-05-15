@@ -74,6 +74,7 @@ const useCreateTodo = ({
         setSuccess(false);
       } finally {
         setLoading(false);
+        setTimeout( ()=> setSuccess(null), 500);
       }
     },
     [title, date, time, todos, setTodos, graph, setGraph, setTitle]

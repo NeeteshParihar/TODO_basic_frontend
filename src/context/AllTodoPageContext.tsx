@@ -6,6 +6,7 @@ import type { ITodo, ItodoParams } from "../types/todo";
 
 interface AllTodoPageContextValue {
   todos: ITodo[];
+  setTodos: React.Dispatch<React.SetStateAction<ITodo[]>>;
   todosLoading: boolean;
   todosError: string | null;
   hasNextPage: boolean;
@@ -22,12 +23,12 @@ export const AllTodoPageContext = createContext<AllTodoPageContextValue | null>(
 
 export const AllTodoPageProvider = ({ children }: { children: React.ReactNode }) => {
 
-  const { todos, loading: todosLoading,
+  const { todos,setTodos, loading: todosLoading,
     error: todosError,hasNextPage, nextCursor, refetch, loadMore } = useTodos();
 
   return (
     <AllTodoPageContext.Provider
-      value={{ todos, todosLoading, todosError, hasNextPage, nextCursor, refetch, loadMore }}
+      value={{ todos,setTodos, todosLoading, todosError, hasNextPage, nextCursor, refetch, loadMore }}
     >
       {children}
     </AllTodoPageContext.Provider>

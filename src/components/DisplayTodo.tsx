@@ -1,4 +1,4 @@
-import { useEffect, useRef, useContext } from "react";
+import { useEffect, useRef, useContext, useCallback } from "react";
 import type { ITodo } from "../types/todo";
 import Todo from "./Todo";
 
@@ -7,6 +7,8 @@ import Todo from "./Todo";
 // we'll fall back to the AllTodoPageContext.
 import { TodoPageContext } from "../context/TodoPageContext";
 import { AllTodoPageContext } from "../context/AllTodoPageContext";
+
+// import the service
 
 // Returns "YYYY-MM-DD" from an ISO date string, ignoring time
 const getDateKey = (dateStr: string): string => {
@@ -47,7 +49,7 @@ const DisplayTodo = () => {
   const todos = ctx.todos;
   const hasNextPage = ctx.hasNextPage;
   const loading = ctx.todosLoading;
-  const onLoadMore = ctx.loadMore;
+  const onLoadMore = ctx.loadMore;  
 
   // Sentinel element at the bottom of the list
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -132,7 +134,6 @@ const DisplayTodo = () => {
       )}
     </div>
   );
-  
 };
 
 export default DisplayTodo;
