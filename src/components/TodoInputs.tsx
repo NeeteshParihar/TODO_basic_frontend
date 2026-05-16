@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Plus, X, CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import { useTodoPage } from "../context/TodoPageContext";
 import useCreateTodo from "../hooks/useCreateTodo";
 
 const TodoInputs = () => {
 
+  // use the context to get the date, time, todo and graph from the page
   const { 
     date, 
     setDate, 
@@ -16,6 +17,7 @@ const TodoInputs = () => {
     setGraph
   } = useTodoPage();
 
+  // use the custom hook and pass down the todo and graph to make changes after the todo creation
   const {
     title,
     setTitle,
@@ -32,21 +34,9 @@ const TodoInputs = () => {
     setGraph,
   });
 
-  const [display, setDisplay] = useState(false);
   return (
     <>
-      <div className={`flex items-center justify-between w-full transition-all duration-300 ${display ? "opacity-0 h-0 overflow-hidden pointer-events-none" : "opacity-100"}`}>
-        <p className="font-medium text-lg text-gray-500">Get started here</p>
-        <button
-          onClick={() => setDisplay(true)}
-          className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer font-medium"
-        >
-          <Plus size={20} />
-          Add Task
-        </button>
-      </div>
-
-      <div className={`transition-all duration-300 origin-top ${display ? "opacity-100 scale-100" : "opacity-0 scale-95 h-0 overflow-hidden pointer-events-none"}`}>
+      <div className="transition-all duration-300 origin-top opacity-100 scale-100">
         <form
           onSubmit={handleSubmit}
           className={`bg-white border border-gray-200 p-6 rounded-lg shadow-sm relative transition-opacity duration-200 ${loading ? "opacity-50 pointer-events-none" : ""}`}
@@ -72,13 +62,6 @@ const TodoInputs = () => {
           <div className="flex justify-between items-center mb-4">
             {/* Form Header */}
             <h2 className="font-semibold text-lg">New Task</h2>
-            <button
-              type="button"
-              onClick={() => setDisplay(false)}
-              className="text-gray-400 hover:text-black"
-            >
-              <X size={20} />
-            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -124,13 +107,6 @@ const TodoInputs = () => {
           {/* Form Actions */}
           <div className="mt-6 flex justify-end gap-3">
             <button
-              type="button"
-              onClick={() => setDisplay(false)}
-              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black"
-            >
-              Cancel
-            </button>
-            <button
               disabled={loading}
               type="submit"
               className="bg-black text-white px-6 py-2 rounded-md hover:bg-gray-800 transition-colors font-semibold"
@@ -140,7 +116,7 @@ const TodoInputs = () => {
           </div>
         </form>
       </div>
-      {display && error && (
+      {error && (
         <p className="text-red-500 text-sm mt-2 text-center">{error}</p>
       )}
       {success != null && (
