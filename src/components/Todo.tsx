@@ -79,12 +79,30 @@ const Todo = ({
     }
   }, [error]);
 
+  const currentDate = new Date();
+  const todoDate = new Date(date);
+  const isPastDue = todoDate < currentDate;
+
+  let bgClass = "";
+  let textClass = "";
+
+  if (isCompleted) {
+    bgClass = "bg-green-50 hover:bg-green-100 border-green-100";
+    textClass = "text-green-900 line-through decoration-green-900";
+  } else if (isPastDue) {
+    bgClass = "bg-red-50 hover:bg-red-100 border-red-100";
+    textClass = "text-red-900 line-through decoration-red-900";
+  } else {
+    bgClass = "bg-yellow-50 hover:bg-yellow-100 border-yellow-100";
+    textClass = "text-yellow-900";
+  }
+
   return (
     <>
       <div
-        className={`flex items-center relative justify-between gap-4 p-4 border-b border-gray-100 hover:bg-gray-50 transition-all group ${
+        className={`flex items-center relative justify-between gap-4 p-4 border-b transition-all group ${bgClass} ${
           processing 
-            ? "opacity-50 pointer-events-none bg-gray-50"
+            ? "opacity-50 pointer-events-none"
             : ""
         }`}
       >
@@ -97,7 +115,7 @@ const Todo = ({
           />
           <div>
             <h3
-              className={`font-medium ${isCompleted ? "line-through text-gray-400" : "text-gray-900"}`}
+              className={`font-medium ${textClass}`}
             >
               {title}
             </h3>
