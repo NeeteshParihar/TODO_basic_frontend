@@ -105,8 +105,9 @@ const Todo = ({
             ? "opacity-50 pointer-events-none"
             : ""
         }`}
+        title={ isCompleted? "completed Todo": isPastDue? "skipped Todo": "pending Todo"}
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4" >
           <input
             type="checkbox"
             checked={isCompleted}
@@ -130,7 +131,7 @@ const Todo = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" >
           <button
             onClick={() => setEditMode((prev) => !prev)}
             className="p-2 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"

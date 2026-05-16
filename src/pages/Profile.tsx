@@ -48,18 +48,20 @@ export default function Profile() {
       <DisplayProfile user={user} loading={loading} error={error} setToggleEdit={setToggleEdit} />
       
       <div 
-        className={`w-full flex flex-col items-center gap-2 transition-all duration-500 ease-in-out origin-top ${
+        className={`w-full grid transition-all duration-500 ease-in-out ${
           toggleEdit 
-            ? "opacity-100 max-h-[1000px] visible" 
-            : "opacity-0 max-h-0 invisible overflow-hidden pointer-events-none"
+            ? "grid-rows-[1fr] opacity-100" 
+            : "grid-rows-[0fr] opacity-0 pointer-events-none"
         }`}
       >
-        <ProfileManager 
-          setToggleEdit={setToggleEdit} 
-          setEditableField={setEditableField} 
-          editableField={editableField}
-        />
-        <DisplayEdits editableField={editableField} user={user} />
+        <div className="overflow-hidden min-h-0 w-full flex flex-col items-center gap-2">
+          <ProfileManager 
+            setToggleEdit={setToggleEdit} 
+            setEditableField={setEditableField} 
+            editableField={editableField}
+          />
+          <DisplayEdits editableField={editableField} user={user} />
+        </div>
       </div>
     </div>
   );
