@@ -17,13 +17,8 @@ const useTokenRefresh = () => {
         const tokenRefresh = async () => {
             try {
                 setLoading(true);
-                const res = await refreshAccessToken();
-                const { userId } = res.data;
-                let user = null;
-                if (userId) {
-                    user = await getUser();
-                }
-                dispatch(loginSuccess({ user }));
+                const res = await refreshAccessToken();               
+                dispatch(loginSuccess({ user: null }));
 
             } catch (err) {
                 console.error(err);
