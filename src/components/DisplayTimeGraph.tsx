@@ -22,6 +22,7 @@ const DisplayTimeGraph = ({
       isLoading={isLoading}
       error={error}
       timeFormat={timeFormat}
+      dropDownOpen={true}
     />
   );
 };

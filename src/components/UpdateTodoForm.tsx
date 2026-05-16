@@ -10,6 +10,7 @@ const UpdateTodoForm = ({
   originalTodo: ITodo;
   setEditMode: (value: boolean) => void;
 }) => {
+  // use the context from the above tree
   const {
     title,
     setTitle,
@@ -26,17 +27,30 @@ const UpdateTodoForm = ({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean | null>(null);
 
+  const temp = { ...originalTodo, title: title.trim(), date: new Date(`${date}:${time}`).toISOString(), isCompleted: isCompleted};
+  const isTodoChanged = JSON.stringify(temp) !== JSON.stringify( originalTodo );
+
+ 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const updatesInTodo = {
-        title,
-        date,
-        time,
-        isCompleted,
-      };
+      const updatesInTodo: {
+        title?: string;
+        date?: string;
+        time?: string;
+        isCompleted?: boolean;
+      } = {};
+
+      if (title != originalTodo.title) updatesInTodo.title = title;
+      if (isCompleted != originalTodo.isCompleted)
+        updatesInTodo.isCompleted = isCompleted;
+      if (
+        new Date(originalTodo.date).toISOString() !=
+        new Date(`${date}:${time}`).toISOString()
+      )
+        ((updatesInTodo.date = date), (updatesInTodo.time = time));
       await handleUpdate(updatesInTodo, originalTodo);
       setSuccess(true);
       setTimeout(() => {
@@ -44,7 +58,7 @@ const UpdateTodoForm = ({
         setEditMode(false);
       }, 1500);
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to update task");
+      setError(err?.response?.data?.message || err.message);
       setSuccess(false);
       setTimeout(() => setSuccess(null), 3000);
     } finally {
@@ -130,7 +144,10 @@ const UpdateTodoForm = ({
               onChange={(e) => setIsCompleted(e.target.checked)}
               className="w-4 h-4 text-black border-gray-300 rounded focus:ring-black"
             />
-            <label htmlFor="isCompleted" className="text-sm font-medium text-gray-700">
+            <label
+              htmlFor="isCompleted"
+              className="text-sm font-medium text-gray-700"
+            >
               Mark as completed
             </label>
           </div>
@@ -146,11 +163,11 @@ const UpdateTodoForm = ({
             Cancel
           </button>
           <button
-            disabled={loading}
+            disabled={loading || !isTodoChanged }
             type="submit"
-            className="bg-black text-white px-6 py-2 rounded-md hover:bg-gray-800 transition-colors font-semibold"
+            className={`bg-black text-white px-6 py-2 rounded-md hover:bg-gray-800 transition-colors font-semibold ${!isTodoChanged? "bg-black/80 cursor-not-allowed": ""}`}
           >
-            Save Changes
+            { isTodoChanged? "Save Changes": "Make change first"}
           </button>
         </div>
       </form>

@@ -35,6 +35,8 @@ export const UpdateTodoContextProvider = ({
   originalTodo: ITodo;
   children: React.ReactNode;
 }) => {
+
+  // states for the update form
   const [title, setTitle] = useState(originalTodo.title);
   const today = new Date(originalTodo.date);
   const [date, setDate] = useState(today.toLocaleDateString("en-CA")); // it give the date in the format: YYYY:MM:DD
@@ -45,6 +47,7 @@ export const UpdateTodoContextProvider = ({
     originalTodo.isCompleted,
   );
 
+  // we need the graph at the update so user can check for the timeline and can resolve coflict by its own
   const {
     error: graphError,
     graph,

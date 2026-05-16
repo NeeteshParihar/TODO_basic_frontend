@@ -6,6 +6,7 @@ interface TimeGraphProps {
   localGraph: TimeGraphType;
   date: string | Date;
   isLoading: boolean;
+  dropDownOpen?: boolean
   error: any;
   timeFormat: "24hrs" | "12hrs";
 }
@@ -14,10 +15,11 @@ const TimeGraph = ({
   localGraph,
   date,
   isLoading,
+  dropDownOpen = false,
   error,
   timeFormat,
 }: TimeGraphProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(dropDownOpen);
   const [selectedHour, setSelectedHour] = useState<number>(0);
 
   const getHour = (hour: number) => {
