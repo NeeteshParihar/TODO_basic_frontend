@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../Features/store";
 import DisplayProfile from "../components/DisplayProfile";
+import ProfileManager from "../components/ProfileManager";
+import DisplayEdits from "../components/DisplayEdits";
 import getUser from "../services/getUser";
+
+export type EditableFieldType = "password" | "personalData" | null;
 
 export default function Profile() {
 
@@ -11,17 +15,16 @@ export default function Profile() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  console.log("inside the profile page");
-  console.log(user);
+  const [toggleEdit, setToggleEdit] = useState<boolean>(false);
+  const [editableField, setEditableField] = useState<EditableFieldType>(null);
 
   useEffect(() => {
     if (!user) {
       setLoading(true);
       setError(null);
       getUser()
-        .then((res) => {
-          // Handle various response structures (e.g. res.data.user, res.user, or res)
-          const fetchedUser = res?.data?.data?.user;
+        .then((res) => {         
+          const fetchedUser = res?.data?.user;
           setUser(fetchedUser);
           setLoading(false);
         })
@@ -30,11 +33,34 @@ export default function Profile() {
           setLoading(false);
         });
     }
-  }, [user]);
+  }, []);
+
+  useEffect(() => {
+    if (toggleEdit) {
+      setEditableField("personalData");
+    } else {
+      setEditableField(null);
+    }
+  }, [toggleEdit]);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 flex items-start justify-center">
-      <DisplayProfile user={user} loading={loading} error={error} />
+    <div className="min-h-screen py-12 px-2 sm:px-6 lg:px-8 flex flex-col items-center gap-6 overflow-x-hidden">
+      <DisplayProfile user={user} loading={loading} error={error} setToggleEdit={setToggleEdit} />
+      
+      <div 
+        className={`w-full flex flex-col items-center gap-2 transition-all duration-500 ease-in-out origin-top ${
+          toggleEdit 
+            ? "opacity-100 max-h-[1000px] visible" 
+            : "opacity-0 max-h-0 invisible overflow-hidden pointer-events-none"
+        }`}
+      >
+        <ProfileManager 
+          setToggleEdit={setToggleEdit} 
+          setEditableField={setEditableField} 
+          editableField={editableField}
+        />
+        <DisplayEdits editableField={editableField} user={user} />
+      </div>
     </div>
   );
 }
