@@ -1,31 +1,30 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Settings2 } from "lucide-react";
 import { useTodoPage } from "../context/TodoPageContext";
 import type { ItodoParams } from "../types/todo";
 
 const DisplayStatusFilter = () => {
-
-  const { date, refetch } = useTodoPage();
+  const { date, refetch, todos } = useTodoPage();
   const [displayMenu, setDisplayMenu] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<boolean | null>(null);
 
+  console.log();
+
   const fetchId = useRef<any>(null);
 
-  const handleStatusSelect = (status: boolean | null) => {
-    setSelectedStatus(status);
-    setDisplayMenu(false);
+  useEffect(() => {
 
     if (fetchId.current) clearTimeout(fetchId.current);
+
+    const [year, month, day] = date.split("-").map(Number);
+    const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+    const endDate = new Date(year, month - 1, day, 23, 59, 59, 999);
+    const params: ItodoParams = { startDate, endDate, isCompleted: selectedStatus };
+    setDisplayMenu(false);
     fetchId.current = setTimeout(() => {
-
-      const [year, month, day] = date.split("-").map(Number);
-      const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
-      const endDate = new Date(year, month - 1, day, 23, 59, 59, 999);
-
-      const params: ItodoParams = { startDate, endDate, isCompleted: status };
       refetch(params);
     }, 500);
-  };
+  }, [date, selectedStatus]);  
 
   return (
     <div className="sticky top-20 z-10 flex justify-end pr-5 md:pr-5 w-full max-w-3xl  m-auto">
@@ -37,13 +36,19 @@ const DisplayStatusFilter = () => {
         >
           <Settings2 size={20} />
           <span className="font-medium text-sm">
-            {selectedStatus === true ? "Completed" : selectedStatus === false ? "Pending" : "AllTodo"}
+            {selectedStatus === true
+              ? "Completed"
+              : selectedStatus === false
+                ? "Pending"
+                : "AllTodo"}
           </span>
         </button>
 
-        <div 
+        <div
           className={`absolute top-full  mt-2 w-32 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden flex flex-col transition-all duration-300 ease-in-out ${
-            displayMenu ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
+            displayMenu
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 -translate-y-2 pointer-events-none"
           }`}
         >
           {[
@@ -59,7 +64,7 @@ const DisplayStatusFilter = () => {
                   ? "bg-gray-100 font-semibold text-black"
                   : "text-gray-700"
               }`}
-              onClick={() => handleStatusSelect(option.value)}
+              onClick={() => setSelectedStatus(option.value)}
             >
               {option.label}
             </button>
