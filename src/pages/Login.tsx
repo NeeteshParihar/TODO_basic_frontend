@@ -42,8 +42,8 @@ export default function Login() {
     try {
       setLoading(true);
       setError(null);      
-      const res = await login(data);
-      dispatch(loginSuccess(res.data));
+      const res = await login(data);    
+      dispatch(loginSuccess({ user: res.data.user }));
       navigate("/dashboard", {replace: true});
     } catch (err: any) {
       setError(err.response?.data?.message || "Login failed");

@@ -17,6 +17,7 @@ interface UseTodosReturn {
     refetch: (params?: ItodoParams) => void;
     // appends the next page to the existing list (used for infinite scroll)
     loadMore: () => void;
+    todoStatusRef: React.MutableRefObject<boolean | null>;
 }
 
 export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
@@ -40,19 +41,26 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
     // Keep refs in sync with state
     nextCursorRef.current = nextCursor;
     hasNextPageRef.current = hasNextPage;
+
+    // the will keep track what kind of todos it storing
+    // for mixed todo status i.e completed and pending --> null
+    // for pending ---> false
+    // for completed ---> true
+    const todoStatusRef = useRef<boolean | null>(initialParams.isCompleted ?? null);
+
     
 
     // REPLACE todos — used for filter changes or initial load
     const fetchTodos = useCallback(async (params: ItodoParams = initialParams) => {
        
         currentParamsRef.current = params;
+        todoStatusRef.current = params.isCompleted ?? null; // this syntax tells if isCompleted is null or undefined then return the value null else use the left hand side value
         setLoading(true);
         loadingRef.current = true;
         setError(null);
 
         try {
             const response = await getTodos(params);
-
             if (response.success) {
                 setTodos(response.data.todos);
                 setHasNextPage(response.data.hasNextPage);
@@ -124,5 +132,6 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
         nextCursor,
         refetch: fetchTodos,
         loadMore,
+        todoStatusRef,
     };
 };

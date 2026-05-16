@@ -28,6 +28,9 @@ interface TodoPageContextValue {
   nextCursor: string | null;
   refetch: (params?: ItodoParams) => void;
   loadMore: () => void;
+  todoStatusRef: React.MutableRefObject<boolean | null>;
+  filterTodoStatus: boolean | null;
+  setFilterTodoStatus: React.Dispatch<React.SetStateAction<boolean | null>>;
 
   // time-graph
   graph: TimeGraph;
@@ -53,11 +56,13 @@ export const TodoPageProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
+
   const today = new Date();
   const [date, setDate] = useState(today.toLocaleDateString("en-CA")); // it give the date in the format: YYYY:MM:DD
   const [time, setTime] = useState(
     today.toTimeString().split(" ")[0].slice(0, 5),
   );
+  const [filterTodoStatus, setFilterTodoStatus] = useState<boolean | null>(null);
 
   const [year, month, day] = date.split("-").map(Number);
   const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
@@ -72,6 +77,7 @@ export const TodoPageProvider = ({
     nextCursor,
     refetch,
     loadMore,
+    todoStatusRef,
   } = useTodos({ startDate, endDate });
 
   const {
@@ -185,7 +191,7 @@ export const TodoPageProvider = ({
     if (fetchId.current) clearTimeout(fetchId.current);
     fetchId.current = setTimeout(() => {
       setTodos([]);
-      refetch({ startDate, endDate });
+      refetch({ startDate, endDate, isCompleted: filterTodoStatus });
     }, 500);
   }, [date]);
 
@@ -204,6 +210,9 @@ export const TodoPageProvider = ({
         nextCursor,
         refetch,
         loadMore,
+        todoStatusRef,
+        filterTodoStatus,
+        setFilterTodoStatus,
         graph,
         setGraph,
         isGraphLoading,
@@ -216,7 +225,6 @@ export const TodoPageProvider = ({
     </TodoPageContext.Provider>
   );
 };
-
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 export const useTodoPage = (): TodoPageContextValue => {
   const ctx = useContext(TodoPageContext);

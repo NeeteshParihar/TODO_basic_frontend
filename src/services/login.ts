@@ -30,7 +30,7 @@ const login = async ({email, password}: User) => {
     const res = await api.post("http://localhost:3000/api/user/auth/login", {email, password}, {
         withCredentials: true
     })
-    return res;    
+    return res.data;
 }
 
 export default login;

@@ -10,6 +10,7 @@ interface UseCreateTodoProps {
   setTodos: React.Dispatch<React.SetStateAction<ITodo[]>>;
   graph: TimeGraph;
   setGraph: React.Dispatch<React.SetStateAction<TimeGraph>>;
+  todoStatusRef: React.MutableRefObject<boolean | null>;
 }
 
 interface UseCreateTodoReturn {
@@ -28,6 +29,7 @@ const useCreateTodo = ({
   setTodos,
   graph,
   setGraph,
+  todoStatusRef,
 }: UseCreateTodoProps): UseCreateTodoReturn => {
     
   const [title, setTitle] = useLocalStorage("title", "");
@@ -37,6 +39,7 @@ const useCreateTodo = ({
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
+
       e.preventDefault();
       if (!title.trim()) return;
 
@@ -47,12 +50,14 @@ const useCreateTodo = ({
       try {
         const res = await createTodo({ title, date, time });
         if (!res.success) throw new Error("Network response not ok");
-        const newTodo: ITodo = res.data.todo;
-
-        // Add new todo and sort by date (descending)
-        const updatedTodos = [...todos, newTodo];
-        updatedTodos.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        setTodos(updatedTodos);
+        const newTodo: ITodo = res.data.todo;    
+        
+        // true means completed is the current stored todos are not completed i.e pending then add the todo
+        if (todoStatusRef.current != true ) {
+          const updatedTodos = [...todos, newTodo];
+          updatedTodos.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+          setTodos(updatedTodos);
+        }
 
         // Update the graph
         const updatedGraph = { ...graph };
@@ -77,7 +82,7 @@ const useCreateTodo = ({
         setTimeout( ()=> setSuccess(null), 500);
       }
     },
-    [title, date, time, todos, setTodos, graph, setGraph, setTitle]
+    [title, date, time, todos, setTodos, graph, setGraph, setTitle, todoStatusRef]
   );
 
   return {

@@ -37,7 +37,7 @@ export default function Signup() {
       setLoading(true);
       setError(null);
       const res=await signup(data);
-      dispatch(loginSuccess(res.data));
+      dispatch(loginSuccess({ user: res.data.user }));
       navigate("/dashboard", {replace: true});
     } catch (err: any) {
       console.log(err?.response?.data?.message || "Signup failed");

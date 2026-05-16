@@ -14,7 +14,8 @@ const TodoInputs = () => {
     todos,
     setTodos,
     graph,
-    setGraph
+    setGraph,
+    todoStatusRef
   } = useTodoPage();
 
   // use the custom hook and pass down the todo and graph to make changes after the todo creation
@@ -24,7 +25,7 @@ const TodoInputs = () => {
     loading,
     error,
     success,
-    handleSubmit
+    handleSubmit 
   } = useCreateTodo({
     date,
     time,
@@ -32,7 +33,9 @@ const TodoInputs = () => {
     setTodos,
     graph,
     setGraph,
+    todoStatusRef
   });
+  
 
   return (
     <>

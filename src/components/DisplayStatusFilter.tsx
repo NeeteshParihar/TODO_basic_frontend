@@ -4,11 +4,10 @@ import { useTodoPage } from "../context/TodoPageContext";
 import type { ItodoParams } from "../types/todo";
 
 const DisplayStatusFilter = () => {
-  const { date, refetch, todos } = useTodoPage();
-  const [displayMenu, setDisplayMenu] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState<boolean | null>(null);
 
-  console.log();
+  const { date, refetch, filterTodoStatus, setFilterTodoStatus } = useTodoPage();
+  const [displayMenu, setDisplayMenu] = useState(false);
+
 
   const fetchId = useRef<any>(null);
 
@@ -19,12 +18,14 @@ const DisplayStatusFilter = () => {
     const [year, month, day] = date.split("-").map(Number);
     const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
     const endDate = new Date(year, month - 1, day, 23, 59, 59, 999);
-    const params: ItodoParams = { startDate, endDate, isCompleted: selectedStatus };
+    const params: ItodoParams = { startDate, endDate, isCompleted: filterTodoStatus };
     setDisplayMenu(false);
     fetchId.current = setTimeout(() => {
       refetch(params);
     }, 500);
-  }, [date, selectedStatus]);  
+
+  }, [date, filterTodoStatus]);  
+  
 
   return (
     <div className="sticky top-20 z-10 flex justify-end pr-5 md:pr-5 w-full max-w-3xl  m-auto">
@@ -36,9 +37,9 @@ const DisplayStatusFilter = () => {
         >
           <Settings2 size={20} />
           <span className="font-medium text-sm">
-            {selectedStatus === true
+            {filterTodoStatus === true
               ? "Completed"
-              : selectedStatus === false
+              : filterTodoStatus === false
                 ? "Pending"
                 : "AllTodo"}
           </span>
@@ -60,11 +61,11 @@ const DisplayStatusFilter = () => {
               key={String(option.value)}
               type="button"
               className={`px-4 py-2 text-left text-sm hover:bg-gray-100 transition-colors ${
-                selectedStatus === option.value
+                filterTodoStatus === option.value
                   ? "bg-gray-100 font-semibold text-black"
                   : "text-gray-700"
               }`}
-              onClick={() => setSelectedStatus(option.value)}
+              onClick={() => setFilterTodoStatus(option.value)}
             >
               {option.label}
             </button>
