@@ -3,11 +3,9 @@ import ProfileEdit from "./ProfileEdit";
 
 interface DisplayEditsProps {
   editableField: EditableFieldType;
-  user: any;
-  setUser: React.Dispatch<React.SetStateAction<any>>;
-}
+} 
 
-export default function DisplayEdits({ editableField, user, setUser }: DisplayEditsProps) {
+export default function DisplayEdits({ editableField}: DisplayEditsProps) {
 
   if (editableField === null) return null;
 
@@ -20,7 +18,7 @@ export default function DisplayEdits({ editableField, user, setUser }: DisplayEd
   }
 
   if (editableField === "personalData") {
-    return <ProfileEdit user={user} setUser={setUser} />;
+    return <ProfileEdit />;
   }
 
   return null;

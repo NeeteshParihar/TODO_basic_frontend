@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../Features/store";
 import { loginSuccess } from "../Features/loginSlice";
 import updateUser from "../services/updateUser";
 import { User, Calendar, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -16,14 +17,15 @@ const formatDateForInput = (dateStr: any) => {
   }
 };
 
-interface ProfileEditProps {
-  user: any;
-  setUser: React.Dispatch<React.SetStateAction<any>>;
-}
-
-export default function ProfileEdit({ user }: ProfileEditProps) {
+export default function ProfileEdit() {
 
   const dispatch = useDispatch();
+
+  const user = useSelector((state: RootState) => state.auth.user);
+  const setUser = (updatedUser : any) =>{
+     dispatch(loginSuccess({ user: updatedUser }));
+  }
+
 
   // Initialize modified user state with user as default values
   const [modifiedUser, setModifiedUser] = useState({
@@ -37,7 +39,7 @@ export default function ProfileEdit({ user }: ProfileEditProps) {
 
   // Disable save button when user and modified user are same and not changed
   const isUnchanged =
-    modifiedUser.username === (user?.username || "") &&
+    modifiedUser.username.trim() === (user?.username || "") &&
     modifiedUser.dob === (user?.dob ? formatDateForInput(user.dob) : "");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,9 +64,7 @@ export default function ProfileEdit({ user }: ProfileEditProps) {
       const updatedUser = response?.data?.user;
 
       if (updatedUser) {       
-        // Also update redux store to make sure navbar / app shell stays in sync
-        dispatch(loginSuccess({ user: updatedUser }));
-        
+        setUser(updatedUser);        
         setSuccess(true);
         setTimeout(() => setSuccess(false), 2000);
       }
@@ -166,6 +166,7 @@ export default function ProfileEdit({ user }: ProfileEditProps) {
                 ? "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
                 : "bg-black text-white hover:bg-gray-800 active:scale-[0.99] cursor-pointer"
             }`}
+            title={isUnchanged ? "Please  Edit!" : ""}
           >
             {loading ? (
               <>

@@ -13,16 +13,17 @@ export type EditableFieldType = "password" | "personalData" | null;
 
 export default function Profile() {
 
+  // use this to dispatch the event for setting the user
   const dispatch = useDispatch();
 
-  const authUser = useSelector((state: RootState) => state.auth.user);
-  const [user, setUser] = useState(authUser);
+  const user = useSelector((state: RootState) => state.auth.user);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const [toggleEdit, setToggleEdit] = useState<boolean>(false);
   const [editableField, setEditableField] = useState<EditableFieldType>(null);
 
+  // the inner function will be called when the user is null in case like page refresh + accessToken invalid refreshToken sets the user as null
   useEffect(() => {
     if (!user) {
       setLoading(true);
@@ -30,7 +31,6 @@ export default function Profile() {
       getUser()
         .then((res) => {         
           const fetchedUser = res?.data?.user;
-          setUser(fetchedUser);
           setLoading(false);
           dispatch(loginSuccess({user: fetchedUser}));
         })
@@ -41,6 +41,7 @@ export default function Profile() {
     }
   }, []);
 
+  // toggle the edits values 
   useEffect(() => {
     if (toggleEdit) {
       setEditableField("personalData");
@@ -66,7 +67,7 @@ export default function Profile() {
             setEditableField={setEditableField} 
             editableField={editableField}
           />
-          <DisplayEdits editableField={editableField} user={user} setUser={setUser} />
+          <DisplayEdits editableField={editableField} />
         </div>
       </div>
     </div>
