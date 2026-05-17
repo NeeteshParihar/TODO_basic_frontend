@@ -6,9 +6,14 @@ import ProfileManager from "../components/ProfileManager";
 import DisplayEdits from "../components/DisplayEdits";
 import getUser from "../services/getUser";
 
+import { useDispatch } from "react-redux";
+import { loginSuccess } from "../Features/loginSlice";
+
 export type EditableFieldType = "password" | "personalData" | null;
 
 export default function Profile() {
+
+  const dispatch = useDispatch();
 
   const authUser = useSelector((state: RootState) => state.auth.user);
   const [user, setUser] = useState(authUser);
@@ -27,6 +32,7 @@ export default function Profile() {
           const fetchedUser = res?.data?.user;
           setUser(fetchedUser);
           setLoading(false);
+          dispatch(loginSuccess({user: fetchedUser}));
         })
         .catch((err) => {
           setError(err?.response?.data?.message || err.message || "Failed to fetch profile");
@@ -60,7 +66,7 @@ export default function Profile() {
             setEditableField={setEditableField} 
             editableField={editableField}
           />
-          <DisplayEdits editableField={editableField} user={user} />
+          <DisplayEdits editableField={editableField} user={user} setUser={setUser} />
         </div>
       </div>
     </div>
