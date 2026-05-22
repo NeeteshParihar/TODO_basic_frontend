@@ -5,10 +5,8 @@ import DisplayProfile from "../components/DisplayProfile";
 import ProfileManager from "../components/ProfileManager";
 import DisplayEdits from "../components/DisplayEdits";
 import getUser from "../services/getUser";
-
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../Features/loginSlice";
-
 export type EditableFieldType = "password" | "personalData" | null;
 
 export default function Profile() {
