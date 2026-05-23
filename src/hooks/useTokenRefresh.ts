@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react"
 import { useDispatch } from "react-redux"
 import { loginSuccess, logout } from "../Features/loginSlice"
-import refreshAccessToken from "../services/refreshtokens"
+import { refreshAccessToken } from "../services/user"
 import { useNavigate } from "react-router"
-import getUser from "../services/getUser"
-
-
 
 const useTokenRefresh = () => {
 
@@ -15,16 +12,20 @@ const useTokenRefresh = () => {
 
     useEffect(() => {
         const tokenRefresh = async () => {
+            setLoading(true);
             try {
-                setLoading(true);
+                // If this succeeds, the user is authenticated (e.g. cookie was valid)
                 await refreshAccessToken();               
+                // You can pass the user object if refreshAccessToken returns it, 
+                // or just trigger loginSuccess to mark isAuthenticated = true
                 dispatch(loginSuccess({ user: null }));
-
+                console.log("Token refreshed successfully");
+                navigate("/dashboard");
             } catch (err) {
-                console.error(err);
-                dispatch(logout());
-                navigate("/", { replace: true });
-            }finally{
+                dispatch(logout());   
+                console.log("Token refresh failed");       
+                navigate("/");      
+            } finally {
                 setLoading(false);
             }
         }
@@ -35,6 +36,5 @@ const useTokenRefresh = () => {
     return loading;
 
 }
-
 
 export default useTokenRefresh;

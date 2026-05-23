@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router";
 
-import login from "../services/login";
+import { login } from "../services/user";
 import { loginSuccess } from "../Features/loginSlice";
 
 const loginSchema = z.object({

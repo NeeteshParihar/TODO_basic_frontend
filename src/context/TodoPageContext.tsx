@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTodos } from "../hooks/todo";
 import { useFetchTimeGraph } from "../hooks/useFetchTimeGraph";
 import { deleteTodoService, updateTodoService } from "../services/todo";
+import { reorderTodos } from "../utils/todoUtils";
 
 import type {
   ITodo,
@@ -130,28 +131,8 @@ export const TodoPageProvider = ({
       const isDateChange = updatedTodo.date !== originalTodo.date;
 
       const updatedTodosList = isDateChange
-        ? todos.filter((todo) => todo._id != _id)
-        : [...todos];
-
-      if (isDateChange) {
-        updatedTodosList.push(updatedTodo);
-
-        for (let i = updatedTodosList.length - 2; i >= 0; i--) {
-          if (
-            new Date(updatedTodosList[i].date) <
-            new Date(updatedTodosList[i + 1].date)
-          ) {
-            const temp = updatedTodosList[i];
-            updatedTodosList[i] = updatedTodosList[i + 1];
-            updatedTodosList[i + 1] = temp;
-          }
-        }
-      } else {
-        const index = updatedTodosList.findIndex((todo) => todo._id === _id);
-        if (index !== -1) {
-          updatedTodosList[index] = updatedTodo;
-        }
-      }
+        ? reorderTodos(todos, updatedTodo)
+        : todos.map((t) => (t._id === _id ? updatedTodo : t));
 
       setTodos(updatedTodosList);
 

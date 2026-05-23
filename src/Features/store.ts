@@ -1,12 +1,10 @@
 
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '../Features/loginSlice';
-import todoReducer from '../Features/TodoSlice';
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    todo: todoReducer,
   },
 });
 

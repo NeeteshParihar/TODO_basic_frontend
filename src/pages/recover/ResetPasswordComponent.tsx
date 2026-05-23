@@ -5,13 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import { resetPassword } from "../../services/otp";
+import type { RecoverContextType } from "../../types/auth";
 
-type RecoverContextType = {
-  isVerified: boolean;
-  setIsVerified: React.Dispatch<React.SetStateAction<boolean>>;
-  resetToken: string | null;
-  setResetToken: React.Dispatch<React.SetStateAction<string | null>>;
-};
 
 const resetPasswordSchema = z
   .object({

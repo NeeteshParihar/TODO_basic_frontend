@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router";
 
 import { loginSuccess} from "../Features/loginSlice";
-import signup from "../services/signup";
+import { signup } from "../services/user";
 
 const signupSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),

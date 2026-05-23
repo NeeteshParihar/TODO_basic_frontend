@@ -1,9 +1,9 @@
-export { default as Home } from './Home';
+export { default as Home } from './Home/index';
 export { default as Login } from './Login';
 export { default as Signup } from './Signup';
-export { default as AllTodo } from './AllTodo';
-export { default as Todo } from './Todo';
-export { default as Profile } from './Profile';
+export { default as AllTodo } from './allTodo/index';
+export { default as Todo } from './todo/index';
+export { default as Profile } from './profile/index';
 export { default as RecoverPage } from './recover/RecoverPage';
 export { default as VerifyComponent } from './recover/VerifyComponent';
 export { default as ResetPasswordComponent } from './recover/ResetPasswordComponent';

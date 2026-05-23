@@ -5,13 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { sendOtp, validateOtp } from '../../services/otp';
 import OtpTimer from '../../components/OtpTimer';
+import type { RecoverContextType } from '../../types/auth';
 
-type RecoverContextType = {
-  isVerified: boolean;
-  setIsVerified: React.Dispatch<React.SetStateAction<boolean>>;
-  resetToken: string | null;
-  setResetToken: React.Dispatch<React.SetStateAction<string | null>>;
-};
 
 // email schmea for the otp
 const sendOtpSchema = z.object({

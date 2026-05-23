@@ -1,20 +1,26 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router";
-import type { RootState } from "./Features/store";
 
-
-import { Home, Login, Signup, AllTodo, Todo, Profile, RecoverPage, VerifyComponent, ResetPasswordComponent } from "./pages";
-import { Dashboard } from "./components";
-import { useSelector } from "react-redux";
-
+import {
+  Home,
+  Login,
+  Signup,
+  AllTodo,
+  Todo,
+  Profile,
+  RecoverPage,
+  VerifyComponent,
+  ResetPasswordComponent,
+} from "./pages";
+import Dashboard from "./components/layout/Dashboard";
+import ProtectedRoute from "./router/ProtectedRoute";
 import useTokenRefresh from "./hooks/useTokenRefresh";
 
-
 const App: React.FC = () => {
+  
+  const loading = useTokenRefresh();
 
-  const { isAuthenticated} = useSelector( (state: RootState) => state.auth);
-  const loading = useTokenRefresh(); // for refreshing the token when user closes the window but opens again 
-
+  // Wait for the token refresh check to finish before rendering any routes
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -25,29 +31,40 @@ const App: React.FC = () => {
         </main>
       </div>
     );
-  }  
+  }
 
   return (
     <Routes>
-      <Route path="/" element={ isAuthenticated? <Navigate to="/dashboard" replace /> : <Home/>}>
+      {/* Public — redirect authenticated users to dashboard */}
+      <Route path="/" element={<Home />}>
         <Route index element={<Navigate to="signup" replace />} />
-        <Route path="login" element={<Login/>}> login </Route>
-        <Route path="signup" element={<Signup/>}> signup </Route>
+        <Route path="login" element={<Login />} />
+        <Route path="signup" element={<Signup />} />
       </Route>
-      <Route path="/recover" element={  <RecoverPage/> }>
+
+      {/* Password recovery — open to everyone */}
+      <Route path="/recover" element={<RecoverPage />}>
         <Route index element={<Navigate to="verify" replace />} />
-        <Route path="verify" element={<VerifyComponent/>} />
-        <Route path="resetPassword" element={<ResetPasswordComponent/>} />
+        <Route path="verify" element={<VerifyComponent />} />
+        <Route path="resetPassword" element={<ResetPasswordComponent />} />
       </Route>
-      <Route path="/dashboard" element={ isAuthenticated?<Dashboard/> : <Navigate to="/" replace />}>
-        <Route path="allTodo" element={ <AllTodo/> } />
-        <Route path="todo" element={ <Todo/> } />
-        <Route path="profile" element={ <Profile/> } />
-        <Route index element={ <Navigate to={"allTodo"} />} />        
-      </Route>      
+
+      {/* Protected dashboard */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute redirectTo="/">
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="allTodo" element={<AllTodo />} />
+        <Route path="todo" element={<Todo />} />
+        <Route path="profile" element={<Profile />} />
+        <Route index element={<Navigate to="allTodo" />} />
+      </Route>
     </Routes>
   );
 };
-
 
 export default App;

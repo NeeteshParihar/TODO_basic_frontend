@@ -23,7 +23,7 @@ export const getTodos = async ({
             cursor: nextCursor
         }).filter(([_, value]) => value !== undefined && value !== null)
     );
-    const res = await api.get(`http://localhost:3000/api/todo/get`, {
+    const res = await api.get(`/todo/get`, {
         withCredentials: true,
         params
     })
@@ -41,7 +41,7 @@ export const createTodo = async ({
 
     const todoDate = new Date(`${date}T${time}`).toISOString();
     const res = await api.post(
-        "http://localhost:3000/api/todo",
+        "/todo",
         { title, date: todoDate },
         {
             withCredentials: true,
@@ -53,7 +53,7 @@ export const createTodo = async ({
 
 export const getTodoDateGraph = async (date: string) => {
 
-    const res = await api.get(`http://localhost:3000/api/todo/graph`, {
+    const res = await api.get(`/todo/graph`, {
         params: {
             targetDate: date
         },
@@ -64,7 +64,7 @@ export const getTodoDateGraph = async (date: string) => {
 };
 
 export const deleteTodoService = async ( _id: string ) =>{
-    const res = await api.delete(`http://localhost:3000/api/todo/${_id}`, {
+    const res = await api.delete(`/todo/${_id}`, {
         withCredentials: true,
     })
     return res.data;
@@ -95,7 +95,7 @@ export const updateTodoService = async ( {
         data.date = new Date(date).toISOString();
     }
 
-    const res = await api.patch(`http://localhost:3000/api/todo/${_id}`, data, {
+    const res = await api.patch(`/todo/${_id}`, data, {
         withCredentials: true,
     })
     return res.data;

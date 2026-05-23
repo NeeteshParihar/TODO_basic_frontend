@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { Outlet, Navigate, useLocation } from 'react-router';
+import { Outlet } from 'react-router';
 
 const RecoverPage: React.FC = () => {
   
-  const [isVerified, setIsVerified] = useState(false);
+  const [isVerified, setIsVerified] = useState<boolean>(false);
   const [resetToken, setResetToken] = useState<string | null>(null);
-  const location = useLocation();
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
