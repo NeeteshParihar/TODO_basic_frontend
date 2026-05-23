@@ -32,6 +32,7 @@ const formatHeading = (dateKey: string): string => {
 };
 
 const DisplayTodo = () => {
+
   // Determine context to use
   // when we will be at todo page it will give the todoPageCtx and when we will be at allTodo page it will give the allTodoPageCtx
   const todoPageCtx = useContext(TodoPageContext);
@@ -55,13 +56,14 @@ const DisplayTodo = () => {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         // When the sentinel enters the viewport and there is a next page, load more
-        if (entries[0].isIntersecting && hasNextPage && !loading) {
+        if (entries[0].isIntersecting && hasNextPage && !loading ) {
           onLoadMore();
         }
       },

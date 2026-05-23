@@ -46,10 +46,7 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
     // for mixed todo status i.e completed and pending --> null
     // for pending ---> false
     // for completed ---> true
-    const todoStatusRef = useRef<boolean | null>(initialParams.isCompleted ?? null);
-
-    
-
+    const todoStatusRef = useRef<boolean | null>(initialParams.isCompleted ?? null);   
     // REPLACE todos — used for filter changes or initial load
     const fetchTodos = useCallback(async (params: ItodoParams = initialParams) => {
        
@@ -78,12 +75,12 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
         }
     }, []);
 
-    // APPEND todos — used for infinite scroll "load next page"
+    // APPEND todos — used for infinite scroll "load next page" 
     const loadMore = useCallback(async () => {
         // Guard: only run when there is a next page and we are not already loading
         if (!hasNextPageRef.current || !nextCursorRef.current || loadingRef.current) return;
 
-        setLoading(true);
+        setLoading(true); 
         loadingRef.current = true;
         setError(null);
 

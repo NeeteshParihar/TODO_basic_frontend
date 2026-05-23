@@ -6,13 +6,9 @@ import type { ItodoParams } from "../types/todo";
 const DisplayStatusFilter = () => {
 
   const { date, refetch, filterTodoStatus, setFilterTodoStatus } = useTodoPage();
-  const [displayMenu, setDisplayMenu] = useState(false);
-
-
+  const [displayMenu, setDisplayMenu] = useState(false); 
   const fetchId = useRef<any>(null);
-
   useEffect(() => {
-
     if (fetchId.current) clearTimeout(fetchId.current);
 
     const [year, month, day] = date.split("-").map(Number);

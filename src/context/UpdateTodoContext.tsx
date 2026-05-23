@@ -30,12 +30,12 @@ export const UpdateTodoContext = createContext<TodoPageContextValue | null>(null
 
 export const UpdateTodoContextProvider = ({
   originalTodo,
-  children,
+  children, 
 }: {
   originalTodo: ITodo;
   children: React.ReactNode;
 }) => {
-
+   
   // states for the update form
   const [title, setTitle] = useState(originalTodo.title);
   const today = new Date(originalTodo.date);
@@ -45,7 +45,7 @@ export const UpdateTodoContextProvider = ({
   );
   const [isCompleted, setIsCompleted] = useState<boolean>(
     originalTodo.isCompleted,
-  );
+  ); 
 
   // we need the graph at the update so user can check for the timeline and can resolve coflict by its own
   const {
@@ -55,6 +55,7 @@ export const UpdateTodoContextProvider = ({
     setGraph,
   } = useFetchTimeGraph(date);
 
+  // because the updateComponent is on the both pages we need to one of them update function 
   const ctx = useContext(AllTodoPageContext) || useContext(TodoPageContext);
 
   if (!ctx)
@@ -62,7 +63,7 @@ export const UpdateTodoContextProvider = ({
       "can't use AllTodoPageContext and TodoPageContext in updateTodoContext!",
     );
 
-  const { handleUpdate } = ctx;
+  const { handleUpdate } = ctx;  
 
   return (
     <UpdateTodoContext

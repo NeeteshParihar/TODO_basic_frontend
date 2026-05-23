@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 
 import login from "../services/login";
 import { loginSuccess } from "../Features/loginSlice";
@@ -80,9 +80,17 @@ export default function Login() {
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Password
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-sm font-medium text-gray-700">
+              Password
+            </label>
+            <Link 
+              to="/recover/verify" 
+              className="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors"
+            >
+              Forgot password?
+            </Link>
+          </div>
           {/* Password input field: uses type="password" for security and connects to react-hook-form via register */}
           <input
             type="password"

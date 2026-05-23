@@ -1,8 +1,9 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router";
+import type { RootState } from "./Features/store";
 
 
-import { Home, Login, Signup, AllTodo, Todo, Profile } from "./pages";
+import { Home, Login, Signup, AllTodo, Todo, Profile, RecoverPage, VerifyComponent, ResetPasswordComponent } from "./pages";
 import { Dashboard } from "./components";
 import { useSelector } from "react-redux";
 
@@ -11,7 +12,7 @@ import useTokenRefresh from "./hooks/useTokenRefresh";
 
 const App: React.FC = () => {
 
-  const { isAuthenticated} = useSelector( state => state.auth);
+  const { isAuthenticated} = useSelector( (state: RootState) => state.auth);
   const loading = useTokenRefresh(); // for refreshing the token when user closes the window but opens again 
 
   if (loading) {
@@ -32,6 +33,11 @@ const App: React.FC = () => {
         <Route index element={<Navigate to="signup" replace />} />
         <Route path="login" element={<Login/>}> login </Route>
         <Route path="signup" element={<Signup/>}> signup </Route>
+      </Route>
+      <Route path="/recover" element={  <RecoverPage/> }>
+        <Route index element={<Navigate to="verify" replace />} />
+        <Route path="verify" element={<VerifyComponent/>} />
+        <Route path="resetPassword" element={<ResetPasswordComponent/>} />
       </Route>
       <Route path="/dashboard" element={ isAuthenticated?<Dashboard/> : <Navigate to="/" replace />}>
         <Route path="allTodo" element={ <AllTodo/> } />

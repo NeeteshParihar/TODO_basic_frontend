@@ -62,6 +62,8 @@ export const TodoPageProvider = ({
   const [time, setTime] = useState(
     today.toTimeString().split(" ")[0].slice(0, 5),
   );
+
+  // which type of todos we want is flaged using this
   const [filterTodoStatus, setFilterTodoStatus] = useState<boolean | null>(null);
 
   const [year, month, day] = date.split("-").map(Number);
@@ -88,7 +90,6 @@ export const TodoPageProvider = ({
   } = useFetchTimeGraph(date);
 
   const fetchId = useRef<any>(null);
-
   const handleDelete = async (id: string, todoDate: string) => {
     try {
       const res = await deleteTodoService(id);
@@ -115,7 +116,7 @@ export const TodoPageProvider = ({
       throw error;
     }
   };
-
+  
   const handleUpdate = async (
     updatesInTodo: IUpdateTodoParams,
     originalTodo: ITodo,
@@ -187,6 +188,8 @@ export const TodoPageProvider = ({
     }
   };
 
+  // whenever date changes fetch the todos again with the filters if user has applied it
+  // we use refetch to refetch the todos
   useEffect(() => {
     if (fetchId.current) clearTimeout(fetchId.current);
     fetchId.current = setTimeout(() => {
@@ -194,6 +197,7 @@ export const TodoPageProvider = ({
       refetch({ startDate, endDate, isCompleted: filterTodoStatus });
     }, 500);
   }, [date]);
+
 
   return (
     <TodoPageContext.Provider
@@ -224,7 +228,7 @@ export const TodoPageProvider = ({
       {children}
     </TodoPageContext.Provider>
   );
-};
+}; 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 export const useTodoPage = (): TodoPageContextValue => {
   const ctx = useContext(TodoPageContext);

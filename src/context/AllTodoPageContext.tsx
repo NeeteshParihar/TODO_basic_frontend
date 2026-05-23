@@ -16,8 +16,10 @@ interface AllTodoPageContextValue {
   refetch: (params?: ItodoParams) => void;
   loadMore: () => void;
   handleDelete: (id: string, date?: string) => Promise<void>;
-  handleUpdate: (updatesInTodo: IUpdateTodoParams, originalTodo: ITodo) => Promise<void>;
-
+  handleUpdate: (
+    updatesInTodo: IUpdateTodoParams,
+    originalTodo: ITodo,
+  ) => Promise<void>;
 }
 
 // ─── Context ─────────────────────────────────────────────────────────────────
@@ -58,19 +60,13 @@ export const AllTodoPageProvider = ({
     updatesInTodo: IUpdateTodoParams,
     originalTodo: ITodo,
   ) => {
-   const { _id } = originalTodo;
+    const { _id } = originalTodo;
 
-    console.log("checking for updates");
-    console.log(updatesInTodo);
-   
-    try {
-      const res = await updateTodoService({ _id, ...updatesInTodo});
-      
+    try { 
+      const res = await updateTodoService({ _id, ...updatesInTodo });
+
       if (!res.success) throw new Error("Error Updating the Todo!");
-      const updatedTodo: ITodo = res.data.todo;    
-      console.log("printing the updates todod")
-      console.log(updatedTodo)
-
+      const updatedTodo: ITodo = res.data.todo;
       const isDateChange = updatedTodo.date !== originalTodo.date;
 
       const updatedTodosList = isDateChange
@@ -116,7 +112,7 @@ export const AllTodoPageProvider = ({
         refetch,
         loadMore,
         handleDelete,
-        handleUpdate
+        handleUpdate,
       }}
     >
       {children}

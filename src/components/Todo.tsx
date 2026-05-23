@@ -48,21 +48,16 @@ const Todo = ({
   const UpdateTimerId = useRef<number | null>(null);
 
   const handleTodoUpdate = (e: React.ChangeEvent<HTMLInputElement>) => {
+
     e.preventDefault();
     const status = e.target.checked;
     const originalTodo = { _id, user, title, isCompleted, date };
-    setProcessing(true);
+    setProcessing(true); 
     setError(null);
     if (UpdateTimerId.current) clearTimeout(UpdateTimerId.current);
     UpdateTimerId.current = setTimeout(async () => {
       try {
-        console.log("printing the status : ",status);
-        const res = await handleUpdate(
-          { isCompleted: status },
-          originalTodo,
-        );
-        console.log("printing the result");
-        console.log(res);
+        await handleUpdate({ isCompleted: status }, originalTodo);
       } catch (err: any) {
         setError(err?.response?.data?.message || err.message);
         console.error(err);
@@ -70,7 +65,7 @@ const Todo = ({
         setProcessing(false);
       }
     }, 100);
-  };
+  }; 
 
   useEffect(() => {
     if (error) {
@@ -101,13 +96,17 @@ const Todo = ({
     <>
       <div
         className={`flex items-center relative justify-between gap-4 p-4 border-b transition-all group ${bgClass} ${
-          processing 
-            ? "opacity-50 pointer-events-none"
-            : ""
+          processing ? "opacity-50 pointer-events-none" : ""
         }`}
-        title={ isCompleted? "completed Todo": isPastDue? "skipped Todo": "pending Todo"}
+        title={
+          isCompleted
+            ? "completed Todo"
+            : isPastDue
+              ? "skipped Todo"
+              : "pending Todo"
+        }
       >
-        <div className="flex items-center gap-4" >
+        <div className="flex items-center gap-4">
           <input
             type="checkbox"
             checked={isCompleted}
@@ -115,11 +114,7 @@ const Todo = ({
             className="w-5 h-5 accent-black"
           />
           <div>
-            <h3
-              className={`font-medium ${textClass}`}
-            >
-              {title}
-            </h3>
+            <h3 className={`font-medium ${textClass}`}>{title}</h3>
             <p className="text-xs text-gray-500">
               {displayOption === "time"
                 ? new Date(date).toLocaleTimeString([], {
@@ -131,7 +126,7 @@ const Todo = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" >
+        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => setEditMode((prev) => !prev)}
             className="p-2 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"
