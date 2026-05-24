@@ -50,7 +50,7 @@ export const signup = async ({ username, email, password }: SignupData) => {
  * infinite refresh loop — this endpoint IS the token refresh endpoint.
  */
 export const refreshAccessToken = async () => {
-  const baseURL = import.meta.env.app_environment === "production" ? 
+  const baseURL = import.meta.env.VITE_APP_ENVIRONMENT === "production" ? 
   import.meta.env.VITE_API_URL : "http://localhost:3000/api";
   const res = await axios.post(
     `${baseURL}/user/auth/refreshToken`,

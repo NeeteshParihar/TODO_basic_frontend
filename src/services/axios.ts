@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { refreshAccessToken } from './user';
 
-const baseURL = import.meta.env.app_environment === "production"? import.meta.env.VITE_API_URL: "http://localhost:3000/api"
+const baseURL = import.meta.env.VITE_APP_ENVIRONMENT === "production" ? import.meta.env.VITE_API_URL : "http://localhost:3000/api"
 
 const api = axios.create({
     baseURL: baseURL,
