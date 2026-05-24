@@ -6,6 +6,7 @@ interface ProtectedRouteProps {
   children: React.ReactNode;
   /** Where to redirect when not authenticated. Defaults to "/". */
   redirectTo?: string;
+  needAuth?: boolean;
 }
 
 /**
@@ -15,9 +16,10 @@ interface ProtectedRouteProps {
 const ProtectedRoute = ({
   children,
   redirectTo = "/",
+  needAuth = true
 }: ProtectedRouteProps) => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-  return isAuthenticated ? <>{children}</> : <Navigate to={redirectTo} replace />;
+  return isAuthenticated === needAuth ? <>{children}</> : <Navigate to={redirectTo} replace />;
 };
 
 export default ProtectedRoute;

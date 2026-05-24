@@ -17,7 +17,6 @@ import ProtectedRoute from "./router/ProtectedRoute";
 import useTokenRefresh from "./hooks/useTokenRefresh";
 
 const App: React.FC = () => {
-  
   const loading = useTokenRefresh();
 
   // Wait for the token refresh check to finish before rendering any routes
@@ -32,11 +31,17 @@ const App: React.FC = () => {
       </div>
     );
   }
-
   return (
     <Routes>
       {/* Public — redirect authenticated users to dashboard */}
-      <Route path="/" element={<Home />}>
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute needAuth={false} redirectTo="/dashboard">
+            <Home />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<Navigate to="signup" replace />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />

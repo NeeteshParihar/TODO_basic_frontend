@@ -1,12 +1,13 @@
 import axios from 'axios';
 import { refreshAccessToken } from './user';
 
+const baseURL = import.meta.env.app_environment === "production"? import.meta.env.VITE_API_URL: "http://localhost:3000/api"
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+    baseURL: baseURL,
     withCredentials: true, // Crucial for sending cookies (if using them for refresh tokens)
 });
-
+ 
 // Flag to prevent multiple simultaneous refresh token requests
 let isRefreshing = false;
 // Queue to hold requests that come in while token is refreshing
