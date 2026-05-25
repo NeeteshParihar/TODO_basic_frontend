@@ -8,11 +8,13 @@ export const useDebounce = (
   fn: () => void,
   delay: number,
   deps: React.DependencyList,
+  preEffect?: () => void,
 ) => {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
+    if( preEffect ) preEffect();
     timer.current = setTimeout(fn, delay);
     return () => {
       if (timer.current) clearTimeout(timer.current);

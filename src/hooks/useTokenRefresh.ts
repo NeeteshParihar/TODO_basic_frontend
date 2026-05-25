@@ -24,8 +24,7 @@ const useTokenRefresh = () => {
                 setLoading(false);
             }
         }
-        tokenRefresh();
-        
+        tokenRefresh();        
     }, []);
 
     return loading;
