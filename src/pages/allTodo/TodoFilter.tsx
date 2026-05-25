@@ -58,26 +58,25 @@ const TodoFilter = () => {
     refetch(params);
     setDisplay(false);
   };
-
+  
   return (
-    <div className="w-full max-w-4xl mx-auto fixed bottom-2 z-10 inset-x-0 bg-white">
+    <div className="w-full max-w-4xl mx-auto fixed bottom-2 z-10 inset-x-0">
       {/* Mobile toggle */}
-      <div className="md:hidden flex justify-end items-center mb-2 mx-5 bg-white">
+      <div className={`flex justify-end items-center mb-2 mx-5 bg-transparent absolute right-0 z-50 transition-all duration-300 ease-in-out ${display ? "bottom-20 md:bottom-0" : "bottom-0"}`}>
         <button
           type="button"
           onClick={() => setDisplay(!display)}
-          className="bg-black text-white p-2 rounded-lg shadow-md"
+          className="bg-black text-white p-2 rounded-lg shadow-md hover:scale-105 active:scale-95 transition-all"
         >
-          <Filter size={20} />
+          <Filter size={20} className={`transition-transform duration-300 ${display ? "rotate-180" : ""}`} />
         </button>
       </div>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className={`${!display ? "hidden md:flex" : "flex"}
-          flex-col md:flex-row items-start md:items-center gap-4
-          md:border md:border-gray-200 p-4 rounded-lg shadow-sm bg-white
-          mx-5 md:mx-0 md:justify-center`}
+        className={`bg-white px-5 py-3 flex flex-col gap-4 md:flex-row md:justify-center md:items-center transition-all duration-300 ease-in-out origin-bottom ${
+          display ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-4 pointer-events-none"
+        }`}
       >
         {/* Dates Dropdown */}
         <div className="relative flex items-center gap-2">
