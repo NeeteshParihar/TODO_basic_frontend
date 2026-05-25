@@ -67,7 +67,7 @@ export const useTodos = (initialParams: ItodoParams = {}): UseTodosReturn => {
             }
         } catch (err: any) {
             const message =
-                err?.response?.data?.message || err?.message || "Failed to fetch todos";
+                err?.response?.data?.message || err?.message || "Failed to fetch todos";          
             setError(message);
         } finally {
             setLoading(false);

@@ -6,9 +6,9 @@ import TodoItem from "./TodoItem";
 import type { ITodo } from "../../types/todo";
 
 const TodoList = () => {
+
   const todoPageCtx = useContext(TodoPageContext);
   const allTodoPageCtx = useContext(AllTodoPageContext);
-
   const ctx = todoPageCtx || allTodoPageCtx;
 
   if (!ctx) {
@@ -20,6 +20,7 @@ const TodoList = () => {
   const todos = ctx.todos;
   const hasNextPage = ctx.hasNextPage;
   const loading = ctx.todosLoading;
+  const error = ctx.todosError;
   const onLoadMore = ctx.loadMore;
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -30,7 +31,7 @@ const TodoList = () => {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasNextPage && !loading) {
+        if (entries[0].isIntersecting && hasNextPage && !loading && !error) {
           onLoadMore();
         }
       },
@@ -40,6 +41,10 @@ const TodoList = () => {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [hasNextPage, loading, onLoadMore]);
+
+  console.log("inside the todoList");
+  console.log(ctx.todosError);
+  console.log(todos.length);
 
   if (todos.length === 0 && !loading) {
     return (
@@ -74,7 +79,11 @@ const TodoList = () => {
         </section>
       ))}
 
-      <div ref={sentinelRef} className="h-1" aria-hidden="true" />
+      {
+        !error? <div ref={sentinelRef} className="h-1" aria-hidden="true" /> : <div>
+          {error}
+        </div>
+      }
 
       {loading && (
         <div className="flex justify-center py-6">
